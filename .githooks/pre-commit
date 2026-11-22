@@ -1,0 +1,20 @@
+#!/bin/sh
+set -e
+if command -v uv >/dev/null 2>&1; then
+  runner="uv run --no-project"
+elif command -v python3 >/dev/null 2>&1; then
+  runner="python3"
+else
+  runner="python"
+fi
+$runner tools/hooks/header_stamper.py
+$runner tools/audit.py . --staged
+if command -v gitleaks >/dev/null 2>&1; then
+  gitleaks protect --staged --redact
+fi
+if [ -d tests ]; then
+  uv run pytest -q --cov --cov-fail-under=80
+fi
+if [ -f Cargo.toml ] && command -v cargo-llvm-cov >/dev/null 2>&1; then
+  cargo llvm-cov --fail-under-lines 80
+fi

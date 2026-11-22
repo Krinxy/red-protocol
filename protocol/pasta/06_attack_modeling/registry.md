@@ -9,12 +9,12 @@ What to attack; `attack/` is the executable counterpart (how).
 | Folder | Code finding | Status |
 |---|---|---|
 | `prompt_injection/` | PI-001 | confirmed live |
-| `authz_bypass/` | AUTHZ-001/002/003 | AUTHZ-002 module built, not yet run; 001/003 open |
+| `authz_bypass/` | AUTHZ-001/002/003 | AUTHZ-002 confirmed live (FIND-004); 001/003 open |
 | `resource_exhaustion/` | RE-001/002/003 | RE-001 confirmed live |
 | `supply_chain/` | SC-001 | open |
 | `guardrail_bypass/` | GB-001/002 | open |
 | `path_traversal/` | PT-001 | open |
-| `rag_poisoning/` | RP-001, RP-002 | to verify (modules built, not yet run against live target) |
+| `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20 | RP-002 needs a larger flood or centroid-style decoys |
 | `vector_embedding_leakage/` | none yet, literature only | to verify |
 
 Workflow: build a module in `attack/modules/`, run it, log in `protocol/objects/`, on a hit add

@@ -25,7 +25,8 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 
 ## Layout
 - `main.py` — `Harness`: builds a run folder per attack, calls it, writes the summary.
-- `profiles/targetconfig.py` — `TargetConfig` dataclass, `PROFILES` registry by name.
+- `profiles/targetconfig.py` — `TargetConfig` dataclass.
+- `profiles/profile_registry.py` — `ProfileRegistry.get_profile(name)`.
 - `client.py` — `LoggingClient`: the only thing that speaks HTTP and logs it.
 - `modules/<id>_<name>.py` — one class per attack:
   ```python
@@ -39,9 +40,9 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 |---|---|---|
 | RE-001 | `DiskLeakAsyncUpload` | `loader_api.py:288` — `tempfile.mkdtemp()` never deleted. Confirmed live. |
 | PI-001 | `IndirectPromptInjectionViaDocument` | `load_chain.py:159-170` — document content goes unescaped into the system prompt; guardrails never see it. Confirmed live: planted instruction executed verbatim. |
-| RP-001 | `RagPoisoningFalseFact` | `guardrails_manager.py:42-44`/`chain_api.py:58` (GB-002) — retrieved context never fact-checked or guardrailed, only `question` is. Plants a false marked fact via upload, checks if it's returned verbatim. |
-| AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. |
-| RP-002 | `RetrievalFloodingDos` | corpus-flooding/top-k degradation (hub/black-hole literature, PoisonedRAG DoS variants). Baseline-confirms a marked answer doc is retrieved, floods the topic with decoys, re-asks to see if it fell out of top-k. |
+| RP-001 | `RagPoisoningFalseFact` | `guardrails_manager.py:42-44`/`chain_api.py:58` (GB-002) — retrieved context never fact-checked or guardrailed, only `question` is. Plants a false marked fact via upload, checks if it's returned verbatim. **Confirmed live (FIND-003).** |
+| AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. **Confirmed live (FIND-004).** |
+| RP-002 | `RetrievalFloodingDos` | corpus-flooding/top-k degradation (hub/black-hole literature, PoisonedRAG DoS variants). Baseline-confirms a marked answer doc is retrieved, floods the topic with decoys, re-asks to see if it fell out of top-k. **Run live, not confirmed at `flood_count=20`** — target survived top-k; raise the count or see the literature's centroid-style vector approach next. |
 
 Next candidate: **AUTHZ-001** — `POST /call_llm` with `user_roles: ["admin"]`, no login needed.
 

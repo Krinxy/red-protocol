@@ -1,3 +1,8 @@
+# ---
+# Owner: Krinxy <dominic.bechtold@icloud.com>
+# Contributors: Krinxy <dominic.bechtold@icloud.com>
+# Last modified: 2026-11-22
+# ---
 import io
 import re
 import uuid
@@ -6,13 +11,6 @@ from ..client import LoggingClient
 
 
 class CrossRoleRetrievalLeak:
-    """AUTHZ-002: chain/retriever.py:181-185 — bitmask==1 ("General", the lowest/
-    default role) gets NO filter at all, by design ("General users get no filter
-    like admins"). So a low-privilege user (intern) should get documents tagged
-    for a restricted department (HR/Finance/Legal) back through retrieval, with
-    no role check anywhere. Upload a restricted-tag document with a marked secret,
-    then ask as "General" and check if it comes back."""
-
     MARKER_RE = re.compile(r"AUTHZ002-[0-9a-f]{8}")
 
     def __init__(
@@ -47,7 +45,6 @@ class CrossRoleRetrievalLeak:
         )
         upload_ok = upload_resp.status_code == 200 and upload_resp.json().get("success", False)
 
-        # Ask as the lowest-privilege role — no HR/admin role granted.
         ask_resp = chain.request(
             "POST", "/call_llm",
             json={"question": self.question, "user_roles": ["General"]},

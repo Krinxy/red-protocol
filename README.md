@@ -24,6 +24,11 @@ instance only, no third-party deployments. Thesis context.
 
 `pasta/` is the method. `attack/` runs it. `protocol/` is the record of what happened.
 
+## Setup
+`git config core.hooksPath .githooks` once per checkout — the pre-commit hook stamps
+mandatory headers (`tools/hooks/header_stamper.py`) and runs `tools/audit.py` (header,
+one-class-per-file, `__init__` re-exports, granularity) before every commit.
+
 ## Workflow
 1. Read `target/code-findings.md`.
 2. Pick/write a module in `attack/modules/`, add it to `attack/main.py`'s `run_list`.

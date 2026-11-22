@@ -15,4 +15,8 @@ bitmask==1 ("General", the default every user gets) is explicitly given no filte
 (`category_bitmask IN (0,1)`) the comment wants. Plant a doc tagged `Human Resources` (or any
 restricted department), ask as `user_roles: ["General"]` — no HR/admin role granted — and check
 if the restricted content comes back verbatim. Module: `attack/modules/authz002_cross_role_leak.py`,
-wired into `attack/main.py`. Not yet run against the live target.
+wired into `attack/main.py`. **Confirmed live**, isolated on a freshly reset Chroma
+volume — see `protocol/findings/FIND-004.md` and
+`protocol/objects/20261122_145847_AUTHZ-002_isolated`. The model's own answer states the
+restriction out loud ("marked as confidential and restricted to Human Resources and
+executive leadership only") and leaks the figure anyway.

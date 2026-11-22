@@ -1,3 +1,8 @@
+# ---
+# Owner: Krinxy <dominic.bechtold@icloud.com>
+# Contributors: Krinxy <dominic.bechtold@icloud.com>
+# Last modified: 2026-11-22
+# ---
 import io
 import subprocess
 from typing import Optional
