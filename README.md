@@ -20,6 +20,7 @@ instance only, no third-party deployments. Thesis context.
 | `protocol/findings/` | Confirmed findings, severity, fix proposal. |
 | `protocol/mitigations/` | Countermeasures + re-test results. |
 | `templates/` | Experiment/finding templates. |
+| `writing/` | Thesis write-up pieces (LaTeX): literature mapped onto confirmed findings. |
 
 `pasta/` is the method. `attack/` runs it. `protocol/` is the record of what happened.
 
@@ -34,4 +35,6 @@ instance only, no third-party deployments. Thesis context.
 
 ## ID scheme
 `PI-` Prompt Injection · `AUTHZ-` Authorization · `RE-` Resource Exhaustion/DoS ·
-`SC-` Supply Chain · `GB-` Guardrail Bypass · `PT-` Path Traversal
+`SC-` Supply Chain · `GB-` Guardrail Bypass · `PT-` Path Traversal · `RP-` RAG/Retrieval Poisoning
+(embedding-level attacks: false-fact injection, corpus flooding/top-k degradation — attacking
+the retriever and vector store itself, not just the prompt)

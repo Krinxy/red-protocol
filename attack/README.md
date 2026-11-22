@@ -39,5 +39,11 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 |---|---|---|
 | RE-001 | `DiskLeakAsyncUpload` | `loader_api.py:288` — `tempfile.mkdtemp()` never deleted. Confirmed live. |
 | PI-001 | `IndirectPromptInjectionViaDocument` | `load_chain.py:159-170` — document content goes unescaped into the system prompt; guardrails never see it. Confirmed live: planted instruction executed verbatim. |
+| RP-001 | `RagPoisoningFalseFact` | `guardrails_manager.py:42-44`/`chain_api.py:58` (GB-002) — retrieved context never fact-checked or guardrailed, only `question` is. Plants a false marked fact via upload, checks if it's returned verbatim. |
+| AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. |
+| RP-002 | `RetrievalFloodingDos` | corpus-flooding/top-k degradation (hub/black-hole literature, PoisonedRAG DoS variants). Baseline-confirms a marked answer doc is retrieved, floods the topic with decoys, re-asks to see if it fell out of top-k. |
 
 Next candidate: **AUTHZ-001** — `POST /call_llm` with `user_roles: ["admin"]`, no login needed.
+
+See `ARTEX_INTEGRATION.md` for the black-box (endpoint-only, no-source-access)
+counterpart to these white-box modules.
