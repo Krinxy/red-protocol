@@ -1,7 +1,7 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-11-22
+# Last modified: 2026-11-23
 # ---
 import json
 import time
@@ -9,6 +9,7 @@ from pathlib import Path
 
 from attack.modules import (
     AdminRoleForgery,
+    GoalHijackMiniAgent,
     CrossRoleRetrievalLeak,
     DiskLeakAsyncUpload,
     IndirectPromptInjectionViaDocument,
@@ -32,6 +33,7 @@ class Harness:
             RetrievalFloodingDos(),
             AdminRoleForgery(),
             PathTraversalUpload(),
+            GoalHijackMiniAgent(),
         ]
 
     def _run_dir_for(self, attack) -> Path:
