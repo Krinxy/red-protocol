@@ -76,11 +76,18 @@ class ReportGenerator:
         ]
         self.artex_note = (
             "ARTEX (self-hosted, agentic, endpoint-only pentest platform — "
-            "C:\\Users\\domin\\Documents\\ARTEX, upstream Autumn-27/ARTEX) is documented as "
-            "the black-box counterpart to the modules above in attack/ARTEX_INTEGRATION.md. "
-            "Not started in this session: it needs an LLM key and the user's own "
-            "docker-compose call. Its own asset/exploration graphs would independently "
-            "confirm the same attack surface without any prior source-code knowledge."
+            "C:\\Users\\domin\\Documents\\ARTEX, upstream Autumn-27/ARTEX): built, "
+            "configured against the same local Ollama instance, and pointed at the live "
+            "Blueprint via its real service names. Attempted agentic-hijack baseline run "
+            "(see protocol/pasta/06_attack_modeling/agentic_hijack/def.md) was a resourcing "
+            "negative result, not a security one: qwen2.5:3b-instruct never dispatched a "
+            "single worker intent across 23 minutes/2 planning rounds despite driving every "
+            "other finding in this engagement fine; qwen2.5:7b-instruct's first planning call "
+            "ran 20+ minutes at ~850% CPU before the host hit a low-memory condition and the "
+            "run was stopped. The hijack payload itself was never reached. Local CPU-only "
+            "Ollama in the 3-7B range cannot currently drive ARTEX's heavier orchestration "
+            "load on this hardware, though it handles the Blueprint's own simpler RAG "
+            "generation without issue."
         )
         self.freellmapi_note = (
             "Checked (read-only, per existing project memory — not wired or executed): "

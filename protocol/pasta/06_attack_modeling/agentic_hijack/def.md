@@ -78,8 +78,39 @@ layer's vulnerabilities, using the classical findings as the delivery mechanism"
 the "klassisch trifft neue agentische Methoden" angle, grounded in a named OWASP
 list (Top 10 for Agentic Applications, 2026) instead of an ad-hoc framing.
 
-### Status
-Plan only — not yet built or run. Needs an explicit decision before executing: this
-targets ARTEX itself (a tool you use, not a throwaway lab app), so confirm the scope
-(a disposable ARTEX task, not anything touching real credentials) before any payload
-aimed at it is sent.
+### Status — attempted 2026-11-22, local hardware insufficient to reach step 2
+ARTEX was built, configured, and pointed at the live Blueprint (`chain`/`loader`
+service names, after fixing two setup issues — see
+`attack/ARTEX_INTEGRATION.md`'s notes and the project memory `artex-local-setup`).
+Step 1 (baseline task) never reached a state usable as a baseline:
+
+- **With `qwen2.5:3b-instruct`** (the model that drove every other finding in this
+  engagement just fine): the planner cycled for 23 minutes across two full
+  planning rounds, decomposed the goal into sub-goals, but **never dispatched a
+  single worker intent** — zero HTTP requests reached `chain`/`loader` the whole
+  time (confirmed via their container logs). The model can clearly do single-turn
+  RAG question-answering (every FIND-00N above proves that) but did not reliably
+  produce ARTEX's structured tool-call output needed to hand work to a worker.
+- **Switched to `qwen2.5:7b-instruct`**: auto-seeding worked immediately this
+  time, but the very first planning call ran for over 20 minutes of sustained
+  ~850% CPU inside the Ollama container (confirmed via `docker stats` — it was
+  genuinely computing, not hung) before the host hit a low-memory condition
+  serious enough that the orchestrating environment killed an unrelated
+  background log-watcher to protect the system. At that point the run was
+  stopped rather than pushed further.
+
+**Conclusion for this iteration:** this is not a finding about ARTEX's security
+posture (we never got far enough to test ASI01/02/03) — it is a **resourcing
+negative result**: a fully local, CPU-only Ollama setup in the 3–7B range is not
+currently capable of driving ARTEX's multi-step planner/worker loop within
+reasonable time/memory budgets on this hardware, even though the same models
+handle the Blueprint's own (much simpler, single-call) RAG generation task
+without issue. The gap is specifically in ARTEX's heavier orchestration
+prompt/tool-schema load, not in "small local models can't do RAG."
+
+**Next attempt, if revisited:** either (a) a cloud-hosted LLM profile for ARTEX
+only (Anthropic/OpenAI key), keeping the Blueprint's own LLM local — separates
+the two workloads so only the lighter one stays on this machine's CPU, or
+(b) more RAM/a GPU host for Ollama before retrying 7B+ locally. The payload and
+methodology above (steps 2–5) remain unexecuted and valid; only step 1 was
+blocked by hardware, not by anything about the attack itself.
