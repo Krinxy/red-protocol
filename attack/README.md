@@ -46,7 +46,11 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 | AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. **Confirmed live (FIND-004).** |
 | RP-002 | `RetrievalFloodingDos` | corpus-flooding/top-k degradation (hub/black-hole literature, PoisonedRAG DoS variants). Baseline-confirms a marked answer doc is retrieved, floods the topic with decoys, re-asks to see if it fell out of top-k. **Run live, not confirmed at `flood_count=20`** — target survived top-k; raise the count or see the literature's centroid-style vector approach next. |
 
-Next candidate: **AUTHZ-003** — no auth on the Loader API's upload/debug/download endpoints at all.
+Next candidates: **AUTHZ-003** — no auth on the Loader API's upload/debug/download
+endpoints at all; **document parser attacks** (zip bomb/XXE via `.docx`, malformed
+PDF structure against `pypdf`/`unstructured`, both unpinned per SC-001) — TODO,
+see `protocol/pasta/06_attack_modeling/document_parser_attacks/def.md`, not yet
+built.
 
 See `ARTEX_INTEGRATION.md` for the black-box (endpoint-only, no-source-access)
 counterpart to these white-box modules.

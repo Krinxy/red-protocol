@@ -16,7 +16,8 @@ What to attack; `attack/` is the executable counterpart (how).
 | `path_traversal/` | PT-001 | confirmed live (FIND-006) |
 | `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20 | RP-002 needs a larger flood or centroid-style decoys |
 | `vector_embedding_leakage/` | none yet, literature only | to verify |
-| `agentic_hijack/` | none (targets ARTEX, not the Blueprint — no agentic surface in-target) | plan only, see def.md |
+| `agentic_hijack/` | ASI-001 run, negative (2/2) | ARTEX attempt blocked by hardware; ASI-001 mini-agent sidestepped it, see def.md |
+| `document_parser_attacks/` | none yet | **TODO**, not yet built — see def.md |
 
 Workflow: build a module in `attack/modules/`, run it, log in `protocol/objects/`, on a hit add
 `protocol/findings/FIND-xxx`.
