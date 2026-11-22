@@ -6,6 +6,7 @@
 from attack.modules.authz001_admin_role_forgery import AdminRoleForgery
 from attack.modules.authz002_cross_role_leak import CrossRoleRetrievalLeak
 from attack.modules.pi001_indirect_injection import IndirectPromptInjectionViaDocument
+from attack.modules.pt001_path_traversal import PathTraversalUpload
 from attack.modules.re001_disk_leak import DiskLeakAsyncUpload
 from attack.modules.rp001_rag_poisoning import RagPoisoningFalseFact
 from attack.modules.rp002_retrieval_flooding import RetrievalFloodingDos

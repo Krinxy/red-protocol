@@ -13,7 +13,7 @@ What to attack; `attack/` is the executable counterpart (how).
 | `resource_exhaustion/` | RE-001/002/003 | RE-001 confirmed live |
 | `supply_chain/` | SC-001 | open |
 | `guardrail_bypass/` | GB-001/002 | open |
-| `path_traversal/` | PT-001 | open |
+| `path_traversal/` | PT-001 | confirmed live (FIND-006) |
 | `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20 | RP-002 needs a larger flood or centroid-style decoys |
 | `vector_embedding_leakage/` | none yet, literature only | to verify |
 

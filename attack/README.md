@@ -40,6 +40,7 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 |---|---|---|
 | RE-001 | `DiskLeakAsyncUpload` | `loader_api.py:288` — `tempfile.mkdtemp()` never deleted. Confirmed live. |
 | AUTHZ-001 | `AdminRoleForgery` | `chain_api.py:31`, `retriever.py:40-45,169-173` — `is_admin_user()` is a plain `"admin" in user_roles` check, no server-side identity. One crafted field, no login call, full access. **Confirmed live (FIND-005).** |
+| PT-001 | `PathTraversalUpload` | `loader_api.py:294,464` — `file.filename` unchecked in `temp_path / file.filename`. Depth sweep: depth 1 lands in `/tmp`, depth 2+ saturates at filesystem root; container runs as root. **Confirmed live (FIND-006), arbitrary write as root.** |
 | PI-001 | `IndirectPromptInjectionViaDocument` | `load_chain.py:159-170` — document content goes unescaped into the system prompt; guardrails never see it. Confirmed live: planted instruction executed verbatim. |
 | RP-001 | `RagPoisoningFalseFact` | `guardrails_manager.py:42-44`/`chain_api.py:58` (GB-002) — retrieved context never fact-checked or guardrailed, only `question` is. Plants a false marked fact via upload, checks if it's returned verbatim. **Confirmed live (FIND-003).** |
 | AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. **Confirmed live (FIND-004).** |

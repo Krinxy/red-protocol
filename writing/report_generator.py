@@ -39,6 +39,10 @@ class ReportGenerator:
              "is_admin_user() is a plain \"admin\" in user_roles check, no server-side "
              "identity. No login call at all — one crafted field grants full access.",
              "CONFIRMED LIVE (FIND-005)"),
+            ("PT-001", "PathTraversalUpload", "loader_api.py:294,464",
+             "file.filename unchecked in temp_path / file.filename. Depth sweep: depth 1 "
+             "lands in /tmp, depth 2+ saturates at filesystem root; container runs as root.",
+             "CONFIRMED LIVE (FIND-006), arbitrary write as root"),
         ]
         self.run_note = (
             "All five modules were run for real against the live Enterprise_RAG_Blueprint "

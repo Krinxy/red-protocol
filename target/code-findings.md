@@ -4,7 +4,7 @@ Static analysis of `Enterprise_RAG_Blueprint`, file:line backed.
 
 | ID | File:Line | Finding | Category | Status |
 |---|---|---|---|---|
-| PT-001 | `loader/loader_api.py:294,464` | `file.filename` unchecked in `temp_path / file.filename` → path traversal | path_traversal | open |
+| PT-001 | `loader/loader_api.py:294,464` | `file.filename` unchecked in `temp_path / file.filename` → path traversal | path_traversal | **confirmed live (FIND-006), arbitrary write as root** |
 | RE-001 | `loader/loader_api.py:288` | `tempfile.mkdtemp()` in async upload never deleted | resource_exhaustion | **confirmed live** |
 | RE-002 | `loader/loader_api.py:77-78` | `jobs_storage` global dict, no TTL/eviction | resource_exhaustion | open |
 | RE-003 | `chain/chain_api.py:55-98` | `async def` endpoint, blocking LLM call, no cancel on disconnect | resource_exhaustion | open |

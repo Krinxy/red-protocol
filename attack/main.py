@@ -12,6 +12,7 @@ from attack.modules import (
     CrossRoleRetrievalLeak,
     DiskLeakAsyncUpload,
     IndirectPromptInjectionViaDocument,
+    PathTraversalUpload,
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
 )
@@ -30,6 +31,7 @@ class Harness:
             CrossRoleRetrievalLeak(),
             RetrievalFloodingDos(),
             AdminRoleForgery(),
+            PathTraversalUpload(),
         ]
 
     def _run_dir_for(self, attack) -> Path:
