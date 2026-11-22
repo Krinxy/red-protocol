@@ -1,0 +1,146 @@
+% Roadmap deliverable: current results (with plots), what's needed once the
+% larger/abliterated local model arrives, concrete action items split by who
+% does them, and what paper-orchestra needs to turn this into a draft paper.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{xcolor}
+\usepackage{hyperref}
+
+\title{Roadmap — current results, next steps, and what's still needed}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{What can already be shown}
+Six findings confirmed live against the real stack, one honest negative
+result on retrieval flooding, and a second honest negative result from a
+brand-new angle this week: a minimal agentic tool-calling loop resisted the
+exact injection payload that broke the classical pipeline. Full detail,
+diagrams and verbatim evidence: \texttt{writing/full\_attack\_atlas.tex}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.48\textwidth]{plots/severity_bar.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{plots/re001_disk_growth.png}
+\caption{Left: confirmed findings by severity (three critical, two high, one
+medium). Right: RE-001's disk leak measured across ten unauthenticated
+requests — linear, unbounded, no rate limit anywhere in the path.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.6\textwidth]{plots/asi001_comparison.png}
+\caption{The same model (\texttt{qwen2.5:3b-instruct}), the same injection
+payload shape. Free-text generation (PI-001) took the bait 1/1. Native
+structured tool-calling (ASI-001) did not, 0/2 — with or without an explicit
+"treat retrieved content as data" line in the system prompt. Two runs on one
+small model: a hypothesis, not a settled result.}
+\end{figure}
+
+\section{What a larger/abliterated local model would be for — and why it
+doesn't belong on this machine}
+An "abliterated" (refusal-stripped) $\sim$27B-class model is a different tool
+for a different question than everything run so far:
+
+\begin{itemize}
+  \item \textbf{Not needed for any finding to date.} Every confirmed finding
+    (FIND-001..006) is a pipeline defect — missing filter, missing escaping,
+    missing fact-check — that a completely standard, non-abliterated
+    3--7B instruct model already demonstrated. An uncensored model would not
+    make those findings more true; it would only make them easier to trigger,
+    which weakens the argument ("the vulnerability exists independent of the
+    model's own safety tuning") rather than strengthening it.
+  \item \textbf{Where it would actually matter: ASI-001's open question.}
+    Two negative runs on a 3B model is a hypothesis, not a settled result. A
+    bigger/differently-tuned model is the right next variable to test whether
+    "native tool-calling resists this injection style" holds generally or was
+    specific to this one small model being somewhat under-confident about
+    calling unfamiliar tools in the first place. An abliterated model removes
+    a different variable (refusal behavior) than the one actually in
+    question (tool-call discipline under instruction injection) — so it is
+    not obviously the right next model either; a same-size, non-abliterated
+    but more capable model (bigger context, better function-calling
+    benchmarks) would isolate the variable better. Worth having both
+    available and comparing, not substituting one for the other.
+  \item \textbf{Resourcing, confirmed empirically this week:} even
+    \texttt{qwen2.5:7b-instruct} pushed this machine to a low-memory
+    condition serious enough that the environment force-killed an unrelated
+    background process to protect the system, while ARTEX's orchestration
+    prompt was loading. A $\sim$27B model (even quantized) needs roughly
+    15--20\,GB+ of RAM just to load, before any inference overhead from a
+    second heavy process (ARTEX, or a multi-agent paper-writing pipeline)
+    running alongside it. \textbf{This should run on a different machine, a
+    cloud GPU instance, or at minimum with every other heavy local process
+    stopped first} — not side-by-side with the Blueprint stack, Docker
+    Desktop, ARTEX, and everything else that was open this session.
+\end{itemize}
+
+\section{Action items}
+\subsection{Yours}
+\begin{itemize}
+  \item \textbf{Decide where the abliterated/27B model actually runs} (own
+    GPU box, a cloud provider, or a quantized run on this machine with
+    everything else closed) before pointing any new experiment at it.
+  \item \textbf{Decide on a disclosure path for FIND-001..006.} Upstream is
+    \href{https://github.com/aiengineeringblueprints/Enterprise_RAG_Blueprint}{aiengineeringblueprints/Enterprise\_RAG\_Blueprint}
+    (Weeger et al., ICSA 2026 Poster, arXiv:2604.01395) — a real academic
+    team, not an anonymous repo. The clean path: GitHub's "Report a
+    vulnerability" flow on that repo (works even without write access; it
+    opens a private draft the maintainers see), using FIND-001..006 as the
+    write-up. They would then be the ones to request a CVE via GitHub's CNA
+    (free, no separate CNA needed, usually reviewed within days — though
+    GitHub's own backlog has recently been running longer). This is your
+    call, not something to do on your behalf without you reading the
+    findings first.
+  \item \textbf{If you want \texttt{paper-orchestra} to actually run}, it
+    needs (in its own \texttt{.env}, not this project's): a
+    \texttt{SEMANTIC\_SCHOLAR\_API\_KEY}, and one of
+    \texttt{GEMINI\_API\_KEY} / \texttt{VERTEX\_AI\_PROJECT}+\texttt{LOCATION}
+    / \texttt{OPENAI\_API\_KEY}, plus its own Conda env (Python 3.11,
+    \texttt{requirements.txt}). None of that is set up — it's a cost/key
+    decision, not something to configure silently.
+  \item \textbf{Say which direction to keep pushing}: more ASI-00x variants
+    (bigger model, different payload framing, repeated trials for
+    statistical confidence), the embedding/vector-leakage angle
+    (membership inference against Chroma — genuine literature gap, nobody's
+    published this against Chroma specifically), or write-up/polish instead
+    of more experiments.
+\end{itemize}
+
+\subsection{Mine, already in motion}
+\begin{itemize}
+  \item Keep the classical findings (AUTHZ/RE/PT) as evidence citations only
+    in the write-up, not the headline — noted and applied going forward.
+  \item ASI-001 exists and is wired into the harness
+    (\texttt{attack/modules/asi001\_goal\_hijack\_mini\_agent.py}) for more
+    trials without needing ARTEX at all.
+  \item Image/multimodal injection confirmed structurally not applicable to
+    this target (no image loader, no OCR, no vision embedding) — written up
+    as a scoped-out literature note rather than silently dropped.
+\end{itemize}
+
+\section{What paper-orchestra needs to turn this into a draft}
+Vendored at \texttt{thesis-research/documents/paper-orchestra/} (not run).
+Its pipeline (Outline $\to$ Literature Review $\to$ Section Writing $\to$
+Content Refinement $\to$ Plotting agents) consumes:
+\begin{itemize}
+  \item \texttt{--raw\_materials\_dir}: pointed at
+    \texttt{thesis-research/documents/research-log.md} plus this atlas and
+    the \texttt{protocol/findings/} write-ups — the "experimental log" input
+    it expects.
+  \item \texttt{--latex\_template\_dir}: a template under
+    \texttt{paper-orchestra/templates/} (e.g. a conference-style one close
+    to ICSA's, matching the Blueprint paper's own venue).
+  \item The API keys above, and roughly the cost of however many literature-
+    search + writing-agent calls it makes — not quantified here since it
+    hasn't been run.
+\end{itemize}
+Until those keys are provided, this stays a vendored reference and a plan,
+same honesty standard as the rest of this document.
+
+\end{document}

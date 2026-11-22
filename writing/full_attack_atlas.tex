@@ -14,7 +14,7 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.2cm]{geometry}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shapes.multipart}
+\usetikzlibrary{arrows.meta, positioning, fit, backgrounds, shapes.multipart, calc}
 \usepackage{booktabs}
 \usepackage{longtable}
 \usepackage{xcolor}
@@ -106,7 +106,7 @@ retrieved context.
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker};
@@ -150,7 +150,7 @@ read raw from the client body, no session check anywhere.
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker\\(no login)};
@@ -200,7 +200,7 @@ on success.
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker};
@@ -232,7 +232,7 @@ the write path.
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker};
@@ -274,7 +274,7 @@ context either.
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker};
@@ -323,7 +323,7 @@ when the check itself fails); \texttt{chain\_api.py:58} — only
 \centering
 \begin{tikzpicture}[
   node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (q) {Question};
@@ -399,7 +399,7 @@ Memory/Context Poisoning, Insecure Inter-Agent Communication, Rogue Agents).
 \centering
 \begin{tikzpicture}[
   node distance=2.8cm,
-  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, font=\small},
+  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
 ]
   \node[actor] (a) {Attacker};
