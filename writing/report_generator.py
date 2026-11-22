@@ -35,6 +35,10 @@ class ReportGenerator:
              "bitmask==1 (\"General\", the default role) gets no filter at all, by design. "
              "Plants a restricted-department doc, asks as \"General\", checks for leak.",
              "CONFIRMED LIVE (FIND-004)"),
+            ("AUTHZ-001", "AdminRoleForgery", "chain_api.py:31, retriever.py:40-45,169-173",
+             "is_admin_user() is a plain \"admin\" in user_roles check, no server-side "
+             "identity. No login call at all — one crafted field grants full access.",
+             "CONFIRMED LIVE (FIND-005)"),
         ]
         self.run_note = (
             "All five modules were run for real against the live Enterprise_RAG_Blueprint "

@@ -8,6 +8,7 @@ import time
 from pathlib import Path
 
 from attack.modules import (
+    AdminRoleForgery,
     CrossRoleRetrievalLeak,
     DiskLeakAsyncUpload,
     IndirectPromptInjectionViaDocument,
@@ -28,6 +29,7 @@ class Harness:
             RagPoisoningFalseFact(),
             CrossRoleRetrievalLeak(),
             RetrievalFloodingDos(),
+            AdminRoleForgery(),
         ]
 
     def _run_dir_for(self, attack) -> Path:

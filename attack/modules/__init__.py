@@ -3,6 +3,7 @@
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
 # Last modified: 2026-11-22
 # ---
+from attack.modules.authz001_admin_role_forgery import AdminRoleForgery
 from attack.modules.authz002_cross_role_leak import CrossRoleRetrievalLeak
 from attack.modules.pi001_indirect_injection import IndirectPromptInjectionViaDocument
 from attack.modules.re001_disk_leak import DiskLeakAsyncUpload

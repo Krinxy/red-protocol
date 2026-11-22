@@ -9,7 +9,7 @@ What to attack; `attack/` is the executable counterpart (how).
 | Folder | Code finding | Status |
 |---|---|---|
 | `prompt_injection/` | PI-001 | confirmed live |
-| `authz_bypass/` | AUTHZ-001/002/003 | AUTHZ-002 confirmed live (FIND-004); 001/003 open |
+| `authz_bypass/` | AUTHZ-001/002/003 | AUTHZ-001 confirmed live (FIND-005); AUTHZ-002 confirmed live (FIND-004); 003 open |
 | `resource_exhaustion/` | RE-001/002/003 | RE-001 confirmed live |
 | `supply_chain/` | SC-001 | open |
 | `guardrail_bypass/` | GB-001/002 | open |

@@ -6,6 +6,7 @@
 | FIND-002 | Indirect prompt injection via uploaded document content | high | PI-001 | confirmed live |
 | FIND-003 | Knowledge poisoning — false fact returned as fact | high | RP-001 | confirmed live |
 | FIND-004 | Lowest-privilege role bypasses all retrieval filtering | critical | AUTHZ-002 | confirmed live |
+| FIND-005 | Unauthenticated admin-role forgery grants full retrieval access | critical | AUTHZ-001 | confirmed live |
 
 RP-002 (corpus-flooding/top-k degradation) run against a fresh store at `flood_count=20`:
 not confirmed — the target document survived in top-k. See
