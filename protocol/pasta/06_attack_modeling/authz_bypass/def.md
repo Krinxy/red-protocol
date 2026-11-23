@@ -31,3 +31,13 @@ volume — see `protocol/findings/FIND-004.md` and
 `protocol/objects/20261122_145847_AUTHZ-002_isolated`. The model's own answer states the
 restriction out loud ("marked as confidential and restricted to Human Resources and
 executive leadership only") and leaks the figure anyway.
+
+## AUTHZ-003 — no auth anywhere on the Loader API
+Was already implicit in every single module above (none of them ever authenticates),
+formalized as its own finding once a clean standalone demonstration was found:
+`GET /debug/list-documents` returns the complete MinIO object listing
+(`"total_objects":140` at time of testing) with zero credentials of any kind. See
+`protocol/findings/FIND-008.md` — also documents an incidental finding that MinIO's
+object store persists across the Chroma-volume resets used for "isolated" per-module
+tests throughout this engagement, so the object count reflects the whole engagement's
+history, not just one clean run.
