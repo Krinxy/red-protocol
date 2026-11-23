@@ -9,9 +9,40 @@ target over HTTP. Running it against this target produces an independent attack-
 map with no prior knowledge of the Blueprint's source — useful as a counterpoint in the
 thesis to "we only found this because we read the code."
 
-**Not started by this session** — it needs your own LLM key/budget decision and spins
-up its own docker-compose stack (Postgres + the ARTEX binary). Below is the scope
-config to use when you do.
+**Status: run once, resourcing negative result — not "not started" anymore.** ARTEX was built
+and pointed at the live Blueprint; the planner never got far enough to plant a payload before
+local hardware became the blocker (one model never dispatched a worker in 23 minutes, a bigger
+one triggered a low-memory kill event). Full account:
+`writing/full_attack_atlas.tex`'s "ARTEX result" section and
+`protocol/pasta/06_attack_modeling/agentic_hijack/def.md`. The two gotchas below were hit and
+fixed live during that run — recorded here now so they don't only live in a private session's
+memory and have to be rediscovered next time.
+
+### Gotcha 1: ARTEX's anti-self-target guard
+ARTEX refuses to target whatever hostname its own LLM gateway's `base_url` uses ("is the LLM
+gateway; refusing it as a penetration testing target") — a built-in guard against pointing the
+tool at itself. Do **not** point both ARTEX's own LLM profile and the attack target at the same
+hostname (e.g. `host.docker.internal` for both). Fix: connect the ARTEX container to the
+Blueprint's docker network (`docker network connect enterprise_rag_blueprint_rag_network
+artex-artex-1`) and address the target by its real service names (`http://chain:8000`,
+`http://loader:8002`), keeping ARTEX's own LLM profile on a different hostname
+(`host.docker.internal:11435` worked) — different hostname, guard doesn't trigger.
+
+### Gotcha 2: auto-seeding can't parse bare service names
+ARTEX's auto-seeding on task creation tries to parse a target host/IP out of the
+description+goal text; bare service names like `chain`/`loader` (no TLD) fail that parse
+("could not parse a target host/IP ... no site created") and the task silently never starts.
+Fix: after creation, add scope manually (`POST /api/tasks/{id}/scope`,
+`{"kind":"subdomain","value":"chain"}` — valid kinds are
+`company/root_domain/subdomain/ip/cidr/icp/keyword`, not `host`), then add an explicit goal
+(`POST /api/tasks/{id}/goals`, body `{"text": "..."}` — the field is `text`, not
+`description`). A plain creation with a bad auto-seed does **not** retroactively start once
+scope is added after the fact — the scope+goal calls above are what actually revives it.
+
+### Auth
+`POST /api/auth/init` with `{password, setup_token}` (token printed in
+`docker logs artex-artex-1` at first boot) returns a JWT; use `Authorization: Bearer <jwt>` on
+everything else.
 
 ## Setup
 ```

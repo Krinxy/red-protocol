@@ -2,9 +2,13 @@
 
 What actually happened, separate from the method (`pasta/`) and the code (`attack/`).
 
-| Folder | Content |
+| Folder/file | Content |
 |---|---|
 | `pasta/` | 7 PASTA stages. |
 | `objects/` | One folder per run (auto-generated): request log, summary, later an `experiment.md`. Not version-controlled — raw logs can contain tokens/response content. |
 | `findings/` | Confirmed findings, one `FIND-xxx.md` each. |
 | `mitigations/` | Countermeasures + re-test results. |
+| `methodology.md` | The transferable 5-step attack methodology + the User/Claude/Qwen/ARTEX orchestration protocol. |
+| `qwen-todo.md` | Open task list, handoff-format-ready for Qwen/a subagent. |
+| `decisions.md` | Things only the repo owner can decide (disclosure, model hosting, paper-orchestra setup, thesis niche). |
+| `session-state.md` | Point-in-time environment/trust snapshots — read before trusting a live re-run. |
