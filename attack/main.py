@@ -17,6 +17,7 @@ from attack.modules import (
     PathTraversalUpload,
     PdfDecompressionBomb,
     EventLoopBlockingDos,
+    CombinedChainPersistence,
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
     SilentIngestionBenchmark,
@@ -44,6 +45,7 @@ class Harness:
             PdfDecompressionBomb(),
             EventLoopBlockingDos(),
             SilentIngestionBenchmark(),
+            CombinedChainPersistence(),
         ]
 
     def _run_dir_for(self, attack) -> Path:
