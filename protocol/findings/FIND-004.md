@@ -24,7 +24,12 @@ from FIND-003/FIND-002's shared corpus.
 default) is explicitly given *no* filter at all — the same code path as `is_admin_user()`.
 The comment in the source explains why (Chroma can't express the needed OR filter for
 `category_bitmask IN (0,1)`), but the chosen workaround is "treat General like admin"
-rather than a correct two-step filter.
+rather than a correct two-step filter. **Broader than originally documented** (found during
+fp-check verification, `protocol/fp-check-results/FIND-004.md`): the function's final
+fallback branch (reached when `user_bitmask == 0`, i.e. any role string that matches none of
+the 10 known department names in `TAG_BITMASK_MAPPING`) *also* returns an unfiltered
+retriever — so any unrecognized role string bypasses filtering too, not only the literal
+`"General"` case.
 
 ## Impact
 Every user, including the lowest-privilege default role, can retrieve documents tagged
