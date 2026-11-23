@@ -32,9 +32,11 @@
 \newcommand{\litstatus}{\textcolor{neutral}{\textbf{LITERATURE ONLY}}}
 \newcommand{\planstatus}{\textcolor{neutral}{\textbf{PLAN ONLY}}}
 
-% Shared style for every attack-flow diagram below (was redefined identically
-% in all 8 figures; one definition now, \texttt{node distance} overridden
-% locally only where a diagram genuinely needs more room for longer labels).
+% Shared style for the attack-flow diagrams below (was redefined identically
+% in all 7 of them that use actor/msg — the baseline architecture figure has
+% its own box/flow styles and never used this one). One definition now;
+% node distance and the GB-002 diagram's wider actor box (longer label) are
+% overridden locally only where a diagram genuinely needs it.
 \tikzset{
   node distance=2.6cm,
   actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
@@ -464,7 +466,7 @@ the evidence; the picture is here so the process has a face, as requested,
 not as proof on its own.}
 \end{figure}
 
-\textbf{FIND-011 — a retracted finding, kept as a methodological lesson.} Scaling
+\textbf{FIND-011 — likely confounded, status still open, kept as a methodological lesson.} Scaling
 RP-003 to a $\sim$120-document corpus first appeared to show retrieval itself
 silently breaking at scale (zero results for a legitimate, exactly-matching
 query, not just the adversarial passage losing effect) — a more serious
@@ -474,11 +476,14 @@ concurrent container activity) found \textbf{no breakage at all}: retrieval
 returned the configured top-k at every size. The original run was
 confounded by another subagent concurrently resetting/using the same
 \texttt{chain}/\texttt{loader} containers for its own tests — a real
-confound this write-up did not control for at the time. \textbf{Status:
-likely confounded, not reproduced; do not cite as confirmed} until a clean
-sweep at 120+ documents either reproduces or refutes it (see
-\texttt{protocol/findings/FIND-011.md} for the full record, including the
-unretracted original observation).
+confound this write-up did not control for at the time. The clean sweep
+tested a different scenario (10-100 docs, no concurrent load) than the
+original observation (120+ docs, concurrent subagent activity) — it narrows
+the question but does not settle it either way. \textbf{Status: likely
+confounded, under active re-investigation; do not cite as confirmed or as
+refuted} until a clean sweep at the original 120+ scale, with no concurrent
+container activity, either reproduces or refutes it (see
+\texttt{protocol/findings/FIND-011.md} for the full record).
 
 \section{Guardrail Bypass — GB-001 \hfill \openstatus, GB-002-adjacent \hfill \confirmed}
 \textbf{Definition:} the guardrail component meant to check every answer can
@@ -767,7 +772,7 @@ PT-001 & Path traversal, write as root & critical & \confirmed \\
 RP-001 & False fact taken as truth & high & \confirmed \\
 RP-002 & Corpus flooding/top-k degradation & — & \notconf{} at $n=20$ \\
 RP-003 & Universal adversarial passage, black-box query-only & critical & \confirmed{} (2 runs) \\
-FIND-011 & Retrieval zero-results at scale (availability) & high & \textbf{retracted} — clean sweep found no breakage \\
+FIND-011 & Retrieval zero-results at scale (availability) & high & \textbf{status open} — likely confounded, clean sweep at a different scale/load than the original observation, not yet settled \\
 GB-001 & Guardrail fail-open on timeout & — & \openstatus{} (attempted, not forced) \\
 GB-002-adj. & Guardrail classification failure & medium & \confirmed{} (model-dependent) \\
 LLM07:2025 & System prompt leaks verbatim on direct request & low & \confirmed \\
@@ -784,10 +789,11 @@ Agentic Hijack (ASI-001) & Payload hijacks a tool-calling mini-agent & — & \no
 \texttt{protocol/findings/findings-index.md} before citing in the thesis
 itself, severities above are copied from that index by hand and were not
 re-verified during this cleanup pass), plus two honest negative results
-(RP-002, ASI-001) and one corrected-after-reconfirmation entry: FIND-011
-(corpus-scale retrieval failure) did not survive a clean, isolated re-test
-— see the "RAG Poisoning" section above for the retraction, kept as a
-documented methodological lesson rather than quietly dropped.
+(RP-002, ASI-001) and one still-open methodological case: FIND-011
+(corpus-scale retrieval failure) was narrowed but not settled by a clean
+re-test at a different scale/load than the original observation — see the
+"RAG Poisoning" section above, kept as a documented open question rather
+than quietly dropped or overclaimed either way.
 
 \printbibliography[title={References}]
 \end{document}

@@ -64,7 +64,7 @@ questions simultaneously rather than crowding out one specific topic.
 
 Next step if dedicated compute becomes available: scale to a larger competing corpus (hundreds
 of documents) and more hill-climbing iterations/a larger vocabulary to see how much the hit rate
-improves — see `writing/roadmap_and_requirements.tex`.
+improves — see `protocol/qwen-todo.md` (QWEN-001).
 
 ## RP-003 at scale, and a bigger finding it surfaced (FIND-011)
 Actually ran the scale-up: bulk-uploaded 120 realistic filler documents (templated,
