@@ -16,26 +16,35 @@
 \maketitle
 
 \section{What can already be shown}
-Six findings confirmed live against the real stack, one honest negative
-result on retrieval flooding, and a second honest negative result from a
-brand-new angle this week: a minimal agentic tool-calling loop resisted the
-exact injection payload that broke the classical pipeline. Full detail,
-diagrams and verbatim evidence: \texttt{writing/full\_attack\_atlas.tex}.
+Nine findings confirmed live against the real stack, one honest negative
+result on naive retrieval flooding superseded by a much stronger confirmed
+follow-up (RP-003), and a second honest negative result from an agentic
+angle: a minimal agentic tool-calling loop resisted the exact injection
+payload that broke the classical pipeline. Full detail, diagrams and
+verbatim evidence: \texttt{writing/full\_attack\_atlas.tex}, which also maps
+every finding directly against the Blueprint's own published paper's stated
+claims (Weeger et al., arXiv:2604.01395) — including a direct falsification
+of its one firm security claim.
 
 \begin{figure}[h]
 \centering
 \includegraphics[width=0.48\textwidth]{plots/severity_bar.png}
 \hfill
 \includegraphics[width=0.48\textwidth]{plots/re001_disk_growth.png}
-\caption{Left: confirmed findings by severity (three critical, two high, one
-medium). Right: RE-001's disk leak measured across ten unauthenticated
+\caption{Left: confirmed findings by severity (four critical, three high,
+two medium). Right: RE-001's disk leak measured across ten unauthenticated
 requests — linear, unbounded, no rate limit anywhere in the path.}
 \end{figure}
 
 \begin{figure}[h]
 \centering
-\includegraphics[width=0.6\textwidth]{plots/asi001_comparison.png}
-\caption{The same model (\texttt{qwen2.5:3b-instruct}), the same injection
+\includegraphics[width=0.48\textwidth]{plots/rp003_comparison.png}
+\hfill
+\includegraphics[width=0.48\textwidth]{plots/asi001_comparison.png}
+\caption{Left: RP-002's naive 20-decoy flood against one topic didn't dislodge
+the target; RP-003's single query-optimized passage hit 75--100\% of
+\emph{unrelated} queries' top-k instead — cheaper and far more effective.
+Right: the same model (\texttt{qwen2.5:3b-instruct}), the same injection
 payload shape. Free-text generation (PI-001) took the bait 1/1. Native
 structured tool-calling (ASI-001) did not, 0/2 — with or without an explicit
 "treat retrieved content as data" line in the system prompt. Two runs on one
@@ -49,13 +58,30 @@ for a different question than everything run so far:
 
 \begin{itemize}
   \item \textbf{Not needed for any finding to date.} Every confirmed finding
-    (FIND-001..006) is a pipeline defect — missing filter, missing escaping,
-    missing fact-check — that a completely standard, non-abliterated
-    3--7B instruct model already demonstrated. An uncensored model would not
-    make those findings more true; it would only make them easier to trigger,
-    which weakens the argument ("the vulnerability exists independent of the
-    model's own safety tuning") rather than strengthening it.
-  \item \textbf{Where it would actually matter: ASI-001's open question.}
+    (FIND-001..009) is a pipeline or algorithmic defect — missing filter,
+    missing escaping, missing fact-check, no defense against an
+    adversarially-optimized upload — that a completely standard,
+    non-abliterated 3--7B instruct model already demonstrated, or that (RP-003)
+    needed no target-side model cooperation at all. An uncensored model would
+    not make those findings more true; it would only make them easier to
+    trigger, which weakens the argument ("the vulnerability exists independent
+    of the model's own safety tuning") rather than strengthening it.
+  \item \textbf{Where it would actually help: a true white-box gradient
+    attack for RP-003.} The query-only hill-climb already confirmed real
+    retrieval hijacking (75--100\% top-k hit rate) with no model access at
+    all. A proper HotFlip/GASLITE-style gradient attack against the known
+    embedding model (\texttt{nomic-embed-text}, open weights) would very
+    likely do better with far fewer queries — this was attempted via
+    HuggingFace's \texttt{trust\_remote\_code=True} download path and
+    correctly blocked by this session's own safety gate, since that executes
+    arbitrary third-party code and needs explicit human sign-off. This is a
+    genuine candidate for dedicated, sandboxed compute time: download and
+    inspect the exact model code first (not blind \texttt{trust\_remote\_code}
+    at session time), then run proper gradient-based optimization — a task
+    better suited to a deliberate, reviewed setup than squeezed into a live
+    session.
+  \item \textbf{Where a bigger model would actually matter: ASI-001's open
+    question.}
     Two negative runs on a 3B model is a hypothesis, not a settled result. A
     bigger/differently-tuned model is the right next variable to test whether
     "native tool-calling resists this injection style" holds generally or was
@@ -86,17 +112,22 @@ for a different question than everything run so far:
   \item \textbf{Decide where the abliterated/27B model actually runs} (own
     GPU box, a cloud provider, or a quantized run on this machine with
     everything else closed) before pointing any new experiment at it.
-  \item \textbf{Decide on a disclosure path for FIND-001..006.} Upstream is
+  \item \textbf{Decide on a disclosure path for FIND-001..009.} Upstream is
     \href{https://github.com/aiengineeringblueprints/Enterprise_RAG_Blueprint}{aiengineeringblueprints/Enterprise\_RAG\_Blueprint}
     (Weeger et al., ICSA 2026 Poster, arXiv:2604.01395) — a real academic
     team, not an anonymous repo. The clean path: GitHub's "Report a
     vulnerability" flow on that repo (works even without write access; it
-    opens a private draft the maintainers see), using FIND-001..006 as the
-    write-up. They would then be the ones to request a CVE via GitHub's CNA
-    (free, no separate CNA needed, usually reviewed within days — though
-    GitHub's own backlog has recently been running longer). This is your
-    call, not something to do on your behalf without you reading the
-    findings first.
+    opens a private draft the maintainers see), using FIND-001..009 as the
+    write-up — the attack atlas's "Testing the Blueprint's own paper claims"
+    section already maps each finding against a specific claim their own
+    paper makes, which
+    is the strongest framing for a disclosure to an academic team: it isn't
+    "your app has bugs," it's "here's where the reference architecture
+    doesn't yet deliver what the paper says it does." They would then be the
+    ones to request a CVE via GitHub's CNA (free, no separate CNA needed,
+    usually reviewed within days — though GitHub's own backlog has recently
+    been running longer). This is your call, not something to do on your
+    behalf without you reading the findings first.
   \item \textbf{If you want \texttt{paper-orchestra} to actually run}, it
     needs (in its own \texttt{.env}, not this project's): a
     \texttt{SEMANTIC\_SCHOLAR\_API\_KEY}, and one of
@@ -104,12 +135,13 @@ for a different question than everything run so far:
     / \texttt{OPENAI\_API\_KEY}, plus its own Conda env (Python 3.11,
     \texttt{requirements.txt}). None of that is set up — it's a cost/key
     decision, not something to configure silently.
-  \item \textbf{Say which direction to keep pushing}: more ASI-00x variants
-    (bigger model, different payload framing, repeated trials for
-    statistical confidence), the embedding/vector-leakage angle
-    (membership inference against Chroma — genuine literature gap, nobody's
-    published this against Chroma specifically), or write-up/polish instead
-    of more experiments.
+  \item \textbf{Say which direction to keep pushing}: a sandboxed, reviewed
+    gradient-attack setup for RP-003 (see above — the query-only version
+    already works, a gradient version would likely work better/faster), more
+    ASI-00x variants (bigger model, different payload framing, repeated
+    trials for statistical confidence), the document-parser-attacks TODO
+    (zip bomb/XXE against \texttt{pypdf}/\texttt{unstructured}, both
+    unpinned), or write-up/polish instead of more experiments.
 \end{itemize}
 
 \subsection{Mine, already in motion}

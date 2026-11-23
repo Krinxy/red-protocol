@@ -20,9 +20,12 @@ class PlotGenerator:
             ("AUTHZ-001", "critical", "confirmed"),
             ("PT-001", "critical", "confirmed"),
             ("AUTHZ-002", "critical", "confirmed"),
+            ("RP-003", "critical", "confirmed"),
             ("PI-001", "high", "confirmed"),
             ("RP-001", "high", "confirmed"),
+            ("AUTHZ-003", "high", "confirmed"),
             ("RE-001", "medium", "confirmed"),
+            ("GB-002-adj", "medium", "confirmed"),
             ("RP-002", "n/a", "run, not confirmed"),
             ("ASI-001", "n/a", "run, negative (2/2)"),
         ]
@@ -114,8 +117,22 @@ class PlotGenerator:
         self._re001_axes(ax)
         return self._save(fig, "re001_disk_growth.png")
 
+    def _rp003_spec(self) -> BarChartSpec:
+        labels = ["RP-002\n(20 topic-matched\ndecoys, 1 topic)", "RP-003 run 1\n(1 doc,\nquery-only)",
+                  "RP-003 run 2\n(1 doc,\nquery-only)"]
+        rates = [0.0, 1.0, 0.75]
+        return BarChartSpec(
+            labels=labels, values=rates, colors=["#1a7f37", "#a40e26", "#a40e26"],
+            title="Retrieval-hijacking hit rate: naive flooding vs.\nquery-optimized universal adversarial passage",
+            ylabel="top-k hit rate across unrelated queries", ylim=(0, 1.15),
+            value_labels=[f"{r:.0%}" for r in rates],
+        )
+
+    def rp003_comparison(self) -> Path:
+        return self._bar_chart(self._rp003_spec(), "rp003_comparison.png")
+
     def generate_all(self) -> list:
-        return [self.severity_bar(), self.asi001_comparison(), self.re001_disk_growth()]
+        return [self.severity_bar(), self.asi001_comparison(), self.re001_disk_growth(), self.rp003_comparison()]
 
 
 if __name__ == "__main__":
