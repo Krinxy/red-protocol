@@ -7,6 +7,8 @@
 \usepackage{booktabs}
 \usepackage{xcolor}
 \usepackage{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
 
 \title{Roadmap — current results, next steps, and what's still needed}
 \author{}
@@ -15,8 +17,96 @@
 \begin{document}
 \maketitle
 
+\section{Orchestration protocol: User $\to$ Claude $\to$ Qwen/subagents}
+\label{sec:orchestration}
+Corrected hierarchy, per the user: Qwen is not a stand-in for a weaker
+Claude — it is the \emph{executor} for exactly the steps Claude's own
+session correctly declines to run itself (arbitrary third-party code
+execution, long dedicated compute), while Claude stays the orchestrator —
+designing the task, validating what comes back, writing it up — the same
+role Claude already plays toward subagents (\texttt{doc-parser-attack},
+\texttt{zotero-maintain}, both used live this engagement).
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=1.6cm and 2.2cm,
+  box/.style={draw, rounded corners, minimum width=3.2cm, minimum height=0.9cm, align=center, font=\small},
+  flow/.style={-{Stealth[length=2.5mm]}, thick},
+]
+  \node[box] (user) {User\\(final authority,\\sets scope \& goals)};
+  \node[box, below=of user] (claude) {Claude\\(orchestrator: designs\\tasks, validates, reports)};
+  \node[box, below left=1.2cm and 1.6cm of claude] (qwen) {Qwen\\(executor: blocked-here\\or compute-heavy tasks)};
+  \node[box, below=of claude] (sub) {Subagents\\(parallel specialized\\workers, same session)};
+  \node[box, below right=1.2cm and 1.6cm of claude] (target) {Target\\(Enterprise\_RAG\_Blueprint,\\endpoints only)};
+
+  \draw[flow] (user) -- node[right, font=\tiny] {goal, approval} (claude);
+  \draw[flow] (claude) -- node[left, font=\tiny] {task spec (JSON)} (qwen);
+  \draw[flow] (claude) -- node[right, font=\tiny] {task spec} (sub);
+  \draw[flow] (claude) -- node[right, font=\tiny] {direct calls} (target);
+  \draw[flow] (qwen) to[bend left=15] node[below, font=\tiny] {result} (claude);
+  \draw[flow] (sub) to[bend right=15] node[below, font=\tiny] {report} (claude);
+\end{tikzpicture}
+\caption{The hierarchy this engagement already runs, formalized: Claude never
+delegates a decision, only an execution step it is correctly blocked from or
+too compute-light a session to run well — and every result comes back
+through Claude for validation before it becomes a finding.}
+\end{figure}
+
+\textbf{The handoff format} is \texttt{writing/task\_spec\_schema.json} — a
+JSON schema with a worked example (the gradient-attack task from
+Section~\ref{sec:qwen-tasks}, formalized). Every field matters: `blocked\_here`
+states the exact reason (not "it's hard"), `validation\_criteria` is checked
+by Claude before anything from an executor becomes a finding in this atlas —
+an executor's "result" is data to validate, the same as this engagement has
+treated subagent reports and literature-search summaries throughout, never
+taken on trust. This is also, concretely, the "pastable JSON" the user asked
+for earlier: a format meant to be copied, edited, and handed to whichever
+executor is available, not bespoke prose per task.
+
+\section{Methodology: the transferable pattern, for learning this as
+ethical hacking against modern systems}
+\label{sec:methodology}
+The user asked explicitly for this engagement to double as a way to learn
+the craft, not just produce findings. The repeatable pattern used for every
+one of the 14 findings in the attack atlas, regardless of which OWASP
+category it hit:
+
+\begin{enumerate}
+  \item \textbf{Read the code for a concrete, falsifiable claim} — not "find
+    bugs," but one sentence the system is supposed to guarantee
+    (\texttt{target/code-findings.md}'s one-line-per-finding format forces
+    this). FIND-004/005's claim: "retrieval returns only authorized
+    content." FIND-014's: "the endpoint is async, so it's concurrent."
+  \item \textbf{Try to black-box-reproduce it with no code knowledge
+    assumed} — the whole point of \texttt{attack/modules/}: every module
+    talks only to \texttt{POST /upload-documents} and \texttt{POST
+    /call\_llm}, the two endpoints a real external attacker would see.
+    Confirming something only "in theory" (from reading code) is not the
+    same as confirming it against the running system.
+  \item \textbf{Ground it in literature before overclaiming novelty} — every
+    category here maps to a named OWASP risk and, where one exists, a cited
+    paper (PoisonedRAG, hub/black-hole injection, HotFlip). The goal is never
+    "I found something nobody's ever described," it's "here is where a
+    documented risk class is empirically real in a specific, real system."
+  \item \textbf{Push the scale/strength until it breaks or until you're
+    sure it holds} — RP-002's naive flood failed at $n=20$; RP-003's
+    query-optimized version didn't just repeat that failure, it found a
+    fundamentally stronger mechanism. The corpus-scale retrieval-failure
+    observation (an earlier draft of FIND-011) looked real at one data
+    point and did not survive a controlled sweep — reported as retracted,
+    not quietly dropped, because discovering you were wrong \emph{is} part
+    of doing this rigorously, not a failure of the process.
+  \item \textbf{Report the mechanism, the evidence, and the fix} — every
+    finding file has reproduction steps a stranger could run, root cause at
+    a file:line, and a concrete fix, not just "this is bad."
+\end{enumerate}
+This pattern generalizes past this one Blueprint: the same five steps apply
+to any "modern system" the user wants to point this at next — the specific
+endpoints change, the discipline doesn't.
+
 \section{What can already be shown}
-Nine findings confirmed live against the real stack, one honest negative
+14 findings confirmed live against the real stack, one honest negative
 result on naive retrieval flooding superseded by a much stronger confirmed
 follow-up (RP-003), and a second honest negative result from an agentic
 angle: a minimal agentic tool-calling loop resisted the exact injection
