@@ -3,8 +3,14 @@
 - Severity: critical
 - Category: path_traversal
 - Code finding: PT-001 (`loader/loader_api.py:294,464`)
-- Confirmed by: `protocol/objects/20261122_PT-001_isolated` (depth 1), plus a depth
-  2/3/5 sweep (see Impact)
+- Confirmed by: `protocol/objects/20261122_151023_PT-001_isolated` (depth 1, path corrected
+  during fp-check verification — was missing the timestamp segment), plus
+  `protocol/objects/20261122_151137_PT-001_fixed_depth2`/`_fixed_depth3` (corrected
+  path-check script; the original, non-"_fixed" depth2/3/5 runs checked the wrong path and
+  show `hypothesis_confirmed: false` as a result — a verification-script bug, not a failed
+  exploit. **Depth 5 has no corresponding "_fixed" run** — its "lands at root" claim below is
+  a sound POSIX-semantics extrapolation from the confirmed depth 2/3 results, not an
+  independently re-tested depth. See `protocol/fp-check-results/FIND-006.md`.)
 
 ## Summary
 The multipart upload's `filename` field is attacker-controlled independently of the
@@ -43,7 +49,13 @@ Depth sweep (1, 2, 3, 5) against the live container:
 Because the process runs as root, any path the attacker can predict and that isn't
 otherwise protected (bind-mounted read-only, etc.) is writable — this is a path to
 overwriting application code, cron/startup scripts, or planting a file an operator
-later executes, not just filling disk.
+later executes, not just filling disk. **Root-cause precision added during fp-check
+verification**: `loader/Dockerfile` actually defines a non-root user correctly
+(`USER appuser`) — the root execution is not a missing-`USER` oversight, it's a deliberate
+`user: "root"` override in `docker-compose.yml`'s `loader:` service block that undoes it.
+The same override exists on `chain` and `frontend` too (all three services), so this
+amplifies the severity of any future finding against those services as well, not just this
+one.
 
 ## Fix proposal
 `Path(file.filename).name` (strip all directory components) before joining with

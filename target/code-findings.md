@@ -20,6 +20,7 @@ Static analysis of `Enterprise_RAG_Blueprint`, file:line backed.
 | DP-003 | `loader/loader_functions.py:90-131` (same dispatch/try-except as DP-001/002, benchmarked across all 5 `loader_mapping` entries + unsupported extensions) | Systematic silent-ingestion-failure: `.md` entirely non-functional (missing `markdown` package), corrupted PDF silently drops to 0 docs, unsupported extensions skipped with zero log output at all | document_parser_attacks | **confirmed live (FIND-015), 4/6 benchmarked cases** |
 | MISC-001 | `frontend/pages/upload_data.py:106` | `st.file_uploader` has no type whitelist | path_traversal / supply_chain | open |
 | MISC-002 | `frontend/authentication/auth_service.py:36-37` | Unsalted SHA-256, no rate limiting | not core focus | open |
+| MISC-003 | `docker-compose.yml` (`loader`/`chain`/`frontend` service blocks) | All 3 services run `user: "root"`, overriding each Dockerfile's own correctly-configured non-root `USER appuser` | privilege (defense-in-depth) | **confirmed live (amplifies FIND-006; found during fp-check verification of FIND-006)** |
 
 ## Not confirmed
 - No image/EXIF processing anywhere — metadata injection via images in Chroma isn't possible
