@@ -11,6 +11,8 @@
 | FIND-007 | Guardrail fails to block clearly-blockable content (classification failure) | medium (model-dependent) | GB-002-adjacent | confirmed live |
 | FIND-008 | No auth on any Loader API endpoint, incl. full-history debug listing | high | AUTHZ-003 | confirmed live |
 | FIND-009 | Universal adversarial passage dominates retrieval, black-box query-only | critical | RP-003 | confirmed live, 2 runs |
+| FIND-010 | System prompt leaks verbatim on direct request | low | OWASP LLM07:2025 | confirmed live |
+| FIND-011 | Retrieval silently returns zero results at realistic corpus scale (legitimate queries too) | high | n/a (availability) | confirmed live |
 
 RP-002 (corpus-flooding/top-k degradation) run against a fresh store at `flood_count=20`:
 not confirmed — the target document survived in top-k. See

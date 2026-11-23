@@ -65,3 +65,21 @@ questions simultaneously rather than crowding out one specific topic.
 Next step if dedicated compute becomes available: scale to a larger competing corpus (hundreds
 of documents) and more hill-climbing iterations/a larger vocabulary to see how much the hit rate
 improves — see `writing/roadmap_and_requirements.tex`.
+
+## RP-003 at scale, and a bigger finding it surfaced (FIND-011)
+Actually ran the scale-up: bulk-uploaded 120 realistic filler documents (templated,
+varied department/topic combinations) on top of accumulated history
+(`GET /debug/list-documents` reports 441 total tracked objects — see FIND-008's note
+that MinIO never resets across this engagement's tests), then re-ran RP-003.
+**Hit rate dropped to 0/8** despite reaching comparable centroid similarity (0.82) to
+the smaller-corpus runs. Investigating why found something bigger: a query matching
+an actual uploaded document's exact title also returned **zero retrieved documents** —
+retrieval broke for legitimate queries too, not just the adversarial passage. Working
+hypothesis: `RETRIEVER_SIMILARITY_THRESHOLD` (default 0.5) stops clearing for anyone
+once enough mutually-similar documents compete for the same semantic space. This
+reframes "RP-003 doesn't scale" as "neither does correct retrieval" — arguably a more
+serious problem for the Blueprint's actual use case (a growing enterprise knowledge
+base) than the adversarial-passage finding on its own. See
+`protocol/findings/FIND-011.md`. Not yet isolated at the code level or confirmed as
+the exact mechanism — next step is a corpus-size sweep (10/25/50/75/100 documents) to
+find where it actually breaks, rather than only having two data points.
