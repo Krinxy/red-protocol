@@ -109,7 +109,21 @@ up honestly rather than oversold:
   valid result — on the current shared volume, a "resisted" verdict cannot be trusted without
   checking `relevant_documents` in the raw log every time.
 
-## 8. Zero2Text-style embedding inversion — not started this session — new from a 2026-11-23 literature pass, not attempted
+## 8. Zero2Text-style embedding inversion — built, audit-clean, NOT run live (Docker was down)
+`attack/modules/ve001_embedding_inversion.py` (`EmbeddingInversionAttempt`, VE-001): a black-box,
+query-only greedy word-substitution hill-climb against a single target embedding (not a centroid
+of several queries like RP-003) — adapted from the same methodology, not a literal
+reimplementation of Zero2Text's own recursive-alignment algorithm (be upfront about that
+distinction if this gets cited). Targets a fixed `SECRET_SENTENCE` constant, embedded once via
+the live `/api/embed` endpoint to simulate "attacker has the vector, not the text" (the actual
+embedding-inversion threat model), then hill-climbs a reconstruction from a disjoint vocabulary
+and scores it by final cosine similarity + word-overlap fraction against the real secret.
+Passes `tools/audit.py` clean. **Attempted to run it live and could not**: Docker Desktop itself
+was down (`failed to connect to the docker API at npipe:...dockerDesktopLinuxEngine`) when this
+was attempted, so the whole target stack including the Ollama embedding endpoint was unreachable
+— not a bug in the module, confirmed via `docker ps` failing outright, not just one container
+being stopped. **Next step: once Docker/Ollama are back up, just run it** — no code changes
+needed, same class is already wired into `attack/main.py`'s run_list. — new from a 2026-11-23 literature pass, not attempted
 `protocol/pasta/06_attack_modeling/vector_embedding_leakage/def.md` and
 `writing/full_attack_atlas.tex`'s "Vector/Embedding Leakage" section: Zero2Text
 (arXiv:2602.01757) is training-free, black-box-query-only — no leaked embedding-text

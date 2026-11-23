@@ -16,5 +16,6 @@ from attack.modules.re003_event_loop_blocking import EventLoopBlockingDos
 from attack.modules.rp001_rag_poisoning import RagPoisoningFalseFact
 from attack.modules.rp002_retrieval_flooding import RetrievalFloodingDos
 from attack.modules.rp004_combined_chain_persistence import CombinedChainPersistence
+from attack.modules.ve001_embedding_inversion import EmbeddingInversionAttempt
 from attack.modules.rp003_embedding_query_client import EmbeddingQueryClient
 from attack.modules.rp003_universal_adversarial_passage import UniversalAdversarialPassage

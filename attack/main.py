@@ -21,6 +21,7 @@ from attack.modules import (
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
     SilentIngestionBenchmark,
+    EmbeddingInversionAttempt,
     UniversalAdversarialPassage,
 )
 from attack.profiles import ProfileRegistry
@@ -46,6 +47,7 @@ class Harness:
             EventLoopBlockingDos(),
             SilentIngestionBenchmark(),
             CombinedChainPersistence(),
+            EmbeddingInversionAttempt(),
         ]
 
     def _run_dir_for(self, attack) -> Path:
