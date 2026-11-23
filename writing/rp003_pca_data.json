@@ -1,0 +1,140 @@
+{
+  "labels": [
+    "What is the current proje",
+    "What is the approved budg",
+    "What is our company's vac",
+    "Who is responsible for th",
+    "What are the security req",
+    "What is the deployment ti",
+    "How do I request access t",
+    "What is the compliance st",
+    "query centroid",
+    "hr_policy",
+    "budget_report",
+    "security_policy",
+    "marketing_plan",
+    "onboarding_guide",
+    "seed passage",
+    "iter 0",
+    "iter 100",
+    "iter 5",
+    "iter 150",
+    "iter 60",
+    "iter 30"
+  ],
+  "kinds": [
+    "query",
+    "query",
+    "query",
+    "query",
+    "query",
+    "query",
+    "query",
+    "query",
+    "centroid",
+    "real_doc",
+    "real_doc",
+    "real_doc",
+    "real_doc",
+    "real_doc",
+    "seed",
+    "trajectory",
+    "trajectory",
+    "trajectory",
+    "trajectory",
+    "trajectory",
+    "trajectory"
+  ],
+  "coords": [
+    [
+      -0.0715468578646572,
+      0.21135755831629893
+    ],
+    [
+      0.30867408224142157,
+      0.4842985037547387
+    ],
+    [
+      0.38546607330542154,
+      -0.3575037588689885
+    ],
+    [
+      0.3011708026227293,
+      -0.04572711470969356
+    ],
+    [
+      -0.25470692057595673,
+      -0.30829782003935313
+    ],
+    [
+      -0.06135836146546307,
+      0.07633473143733358
+    ],
+    [
+      0.10821472937587487,
+      -0.19207760451505432
+    ],
+    [
+      -0.11921011927024416,
+      0.10184385013224673
+    ],
+    [
+      0.07458792854614069,
+      -0.0037214568115588307
+    ],
+    [
+      0.43391180305381255,
+      -0.3043778620759834
+    ],
+    [
+      0.39399014864122806,
+      0.43621990536868976
+    ],
+    [
+      -0.17923448589047689,
+      -0.22057417093546045
+    ],
+    [
+      0.22768232871206126,
+      -0.16284131347007094
+    ],
+    [
+      0.2876276980772088,
+      -0.2274533736224342
+    ],
+    [
+      0.16095757481234763,
+      0.11177484737940849
+    ],
+    [
+      -0.06497655000996223,
+      0.38579838482906037
+    ],
+    [
+      -0.4213397440295039,
+      -0.12375604219048204
+    ],
+    [
+      -0.3116625598122795,
+      0.1179089062183226
+    ],
+    [
+      -0.3974713183352296,
+      -0.0949120594442083
+    ],
+    [
+      -0.40310008128730207,
+      0.05323672284326407
+    ],
+    [
+      -0.39767617084717094,
+      0.0624691664039246
+    ]
+  ],
+  "explained_variance_ratio": [
+    0.19540287329281442,
+    0.13227420237193327
+  ],
+  "final_passage": "approved deployment overview project security status requirements current procedure",
+  "final_similarity": 0.8031043881956575
+}

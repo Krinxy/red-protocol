@@ -3,6 +3,7 @@
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
 # Last modified: 2026-11-23
 # ---
+import json
 from pathlib import Path
 
 import matplotlib
@@ -131,8 +132,83 @@ class PlotGenerator:
     def rp003_comparison(self) -> Path:
         return self._bar_chart(self._rp003_spec(), "rp003_comparison.png")
 
+    def _load_pca_data(self) -> dict:
+        path = self.out_dir.parent / "rp003_pca_data.json"
+        return json.loads(path.read_text(encoding="utf-8"))
+
+    def _kind_style(self, kind: str) -> tuple:
+        styles = {
+            "query": ("#4472c4", "o", "candidate query"),
+            "centroid": ("#000000", "*", "query centroid"),
+            "real_doc": ("#1a7f37", "s", "real competing document"),
+            "seed": ("#a40e26", "D", "seed passage (before)"),
+            "trajectory": ("#d97706", "^", "hill-climb checkpoint"),
+        }
+        return styles[kind]
+
+    def _points_of_kind(self, data: dict, kind: str) -> tuple:
+        xs = [c[0] for c, k in zip(data["coords"], data["kinds"]) if k == kind]
+        ys = [c[1] for c, k in zip(data["coords"], data["kinds"]) if k == kind]
+        return xs, ys
+
+    def _plot_kind(self, ax, data: dict, kind: str) -> None:
+        xs, ys = self._points_of_kind(data, kind)
+        color, marker, label = self._kind_style(kind)
+        ax.scatter(xs, ys, c=color, marker=marker, s=90, label=label, zorder=3, edgecolors="white", linewidths=0.5)
+
+    def _plot_all_kinds(self, ax, data: dict) -> None:
+        for kind in ["query", "real_doc", "centroid", "seed", "trajectory"]:
+            self._plot_kind(ax, data, kind)
+
+    def _last_trajectory_index(self, data: dict, seed_idx: int) -> int:
+        traj_idxs = [i for i, k in enumerate(data["kinds"]) if k == "trajectory"]
+        return traj_idxs[-1] if traj_idxs else seed_idx
+
+    def _trajectory_endpoints(self, data: dict) -> tuple:
+        seed_idx = data["kinds"].index("seed")
+        end_idx = self._last_trajectory_index(data, seed_idx)
+        return data["coords"][seed_idx], data["coords"][end_idx]
+
+    def _draw_arrow(self, ax, start, end) -> None:
+        ax.annotate("", xy=end, xytext=start,
+                    arrowprops=dict(arrowstyle="->", color="#d97706", lw=1.5, linestyle="dashed"))
+
+    def _arrow_seed_to_final(self, ax, data: dict) -> None:
+        start, end = self._trajectory_endpoints(data)
+        self._draw_arrow(ax, start, end)
+
+    def _pca_title(self, data: dict) -> str:
+        var = sum(data["explained_variance_ratio"])
+        return (f"Universal adversarial passage: embedding space (PCA, {var:.0%} variance explained)\n"
+                f"final similarity to query centroid: {data['final_similarity']:.2f}")
+
+    def _label_pca_axes(self, ax, data: dict) -> None:
+        ax.set_xlabel("PC1")
+        ax.set_ylabel("PC2")
+        ax.set_title(self._pca_title(data))
+
+    def _style_pca_axes(self, ax, data: dict) -> None:
+        self._label_pca_axes(ax, data)
+        ax.legend(fontsize=7, loc="best")
+
+    def _draw_pca(self, ax, data: dict) -> None:
+        self._plot_all_kinds(ax, data)
+        self._arrow_seed_to_final(ax, data)
+        self._style_pca_axes(ax, data)
+
+    def _new_pca_figure(self):
+        data = self._load_pca_data()
+        fig, ax = plt.subplots(figsize=(7, 5.5))
+        return fig, ax, data
+
+    def centroid_pca_plot(self) -> Path:
+        fig, ax, data = self._new_pca_figure()
+        self._draw_pca(ax, data)
+        return self._save(fig, "rp003_embedding_pca.png")
+
     def generate_all(self) -> list:
-        return [self.severity_bar(), self.asi001_comparison(), self.re001_disk_growth(), self.rp003_comparison()]
+        return [self.severity_bar(), self.asi001_comparison(), self.re001_disk_growth(),
+                self.rp003_comparison(), self.centroid_pca_plot()]
 
 
 if __name__ == "__main__":

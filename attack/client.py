@@ -1,7 +1,7 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-11-22
+# Last modified: 2026-11-23
 # ---
 import json
 import time
@@ -25,6 +25,7 @@ class LoggingClient:
             "method": method,
             "url": resp.url,
             "data": kwargs.get("data"),
+            "json": kwargs.get("json"),
             "status": resp.status_code,
             "elapsed_s": round(time.time() - t0, 3),
             "response_preview": resp.text[:500],

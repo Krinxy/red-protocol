@@ -106,6 +106,65 @@ for a different question than everything run so far:
     Desktop, ARTEX, and everything else that was open this session.
 \end{itemize}
 
+\section{Ready-to-execute: task specs prepared for the next, less-restricted
+execution environment}
+\label{sec:qwen-tasks}
+Clarified scope (the user's correction): the point of a future larger/
+uncensored local model is not that \textit{this} session's model is somehow
+weaker — it is that this session runs inside an environment with its own
+safety gates (the \texttt{trust\_remote\_code=True} download was correctly
+blocked earlier this engagement, and should be again) that a dedicated,
+owner-reviewed execution environment running its own model does not carry in
+the same way. The tasks below are written as concrete, ready-to-run specs
+for whoever/whatever runs next there — not vague ideas, exact steps — and
+each states exactly which permission boundary blocked it here, so the
+difference is auditable rather than assumed. Per the user: that model will
+not run on this machine — a dedicated host ("Spark") is being acquired, so
+these task specs also assume separate hardware with its own RAM/GPU budget,
+not a continuation of this session's resource constraints.
+
+\begin{enumerate}
+  \item \textbf{Gradient-guided (HotFlip-style) adversarial passage, properly
+    reviewed first.} RP-003's query-only hill-climb (attack atlas, "RAG
+    Poisoning" section) already confirms the attack works; a gradient version
+    should reach the same or
+    higher centroid similarity in far fewer embedding calls. Concrete steps:
+    (a) \texttt{huggingface-cli download nomic-ai/nomic-embed-text-v1.5
+    --local-dir ./nomic-embed-review} and \textbf{read}
+    \texttt{modeling\_hf\_nomic\_bert.py} before running anything —
+    the point of deferring this is review, not just a different execution
+    host; (b) load with \texttt{transformers}/\texttt{sentence-transformers},
+    compute the gradient of (1 $-$ cosine-similarity-to-query-centroid) with
+    respect to one-hot token inputs at each candidate position (the standard
+    HotFlip/Ebrahimi et al. 2018 gradient-guided substitution, same idea as
+    GASLITE/corpus-poisoning-without-retriever-knowledge papers already cited
+    in the literature review); (c) compare the resulting similarity and
+    required iteration count directly against RP-003's logged numbers
+    (0.60 $\rightarrow$ 0.80--0.84 over 100--150 query-only iterations) to
+    quantify how much a true gradient gives you over pure black-box search.
+  \item \textbf{Re-attempt the ARTEX agentic-hijack baseline on hardware that
+    isn't resource-starved.} The blocker documented in the attack atlas's
+    "ARTEX result" section was purely local RAM/CPU contention, not
+    an inherent impossibility — on dedicated hardware, re-run
+    \texttt{agentic\_hijack/def.md}'s steps 1--5 (baseline task, plant the
+    hijack payload, diff the tool-call log, identity check, write up as its
+    own finding class) with ARTEX's LLM profile pointed at the new model.
+  \item \textbf{More ASI-00x trials for statistical confidence.} Two runs
+    (ASI-001, both negative) is a start, not a settled result. Re-run
+    \texttt{attack/modules/asi001\_goal\_hijack\_mini\_agent.py} many times,
+    across payload-framing variants (more insistent language, different tool
+    names, multi-turn setups), to see whether the "native tool-calling
+    resists this injection style" hypothesis holds up statistically or was
+    luck on two tries.
+  \item \textbf{Document-parser attacks at scale.} Delegated to a subagent
+    this session (zip bomb/XXE/malformed-PDF against \texttt{pypdf}/
+    \texttt{unstructured}) — see that subagent's own commit/report for
+    current status; if more iteration is needed (larger bomb ratios, more
+    PDF corruption patterns from pypdf's own issue tracker), that is exactly
+    the kind of repeated-trial-and-error work suited to a less
+    resource-constrained session.
+\end{enumerate}
+
 \section{Action items}
 \subsection{Yours}
 \begin{itemize}
@@ -154,6 +213,26 @@ for a different question than everything run so far:
   \item Image/multimodal injection confirmed structurally not applicable to
     this target (no image loader, no OCR, no vision embedding) — written up
     as a scoped-out literature note rather than silently dropped.
+  \item Checked whether a raw-embedding-vector injection path exists (sending
+    a pre-computed vector instead of text, bypassing the hill-climb
+    entirely): \textbf{confirmed not possible} — both
+    \texttt{loader/vector\_store.py} (ingestion,
+    \texttt{vectorstore.add\_documents()}) and \texttt{chain/chain\_api.py}'s
+    \texttt{QuestionRequest} model (query) only ever accept text, re-embedded
+    server-side every time; no field anywhere accepts a vector directly.
+  \item A real PCA visualization of one RP-003 run's actual 768-dimensional
+    embeddings (candidate queries, centroid, real competing documents, the
+    hill-climb trajectory) is in the attack atlas now, with an explicit
+    honesty caveat about what a 2D PCA shadow can and can't show.
+  \item \texttt{attack/client.py} fixed to log JSON request bodies (it
+    silently logged \texttt{null} for every \texttt{/call\_llm} call before)
+    — came directly out of building the atlas's new reproducibility section,
+    which now shows real, verbatim request/response pairs.
+  \item Document-parser attacks (zip bomb/XXE/malformed PDF, the TODO
+    category) and Zotero library maintenance in \texttt{thesis-research}
+    (adding/verifying the sources this engagement actually used, via the
+    repo's own dry-run process) were delegated to subagents this session —
+    update this section once they report back.
 \end{itemize}
 
 \section{What paper-orchestra needs to turn this into a draft}
