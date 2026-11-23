@@ -16,6 +16,7 @@
 | FIND-012 | DOCX ingestion silently no-ops — every `.docx` upload reports success with zero content ingested | medium | DP-001 | confirmed live |
 | FIND-013 | Oversized PDF content streams silently dropped, reported as success; decompression-bomb DoS itself not achieved | low-medium | DP-002 | confirmed live (silent drop); DoS sub-hypothesis refuted |
 | FIND-014 | One slow /call_llm request freezes the entire Chain service for every other user (event-loop blocking) | critical | RE-003 | confirmed live |
+| FIND-015 | Silent-ingestion-failure is systematic: 4/6 benchmarked cases drop all content while API reports success (missing `markdown` dep, corrupt PDF, unsupported extension) | medium | DP-003 | confirmed live (4/6 cases); 2/6 initially-flagged cases corrected after re-checking against ground truth, not a finding |
 
 RP-002 (corpus-flooding/top-k degradation) run against a fresh store at `flood_count=20`:
 not confirmed — the target document survived in top-k. See

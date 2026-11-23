@@ -19,6 +19,7 @@ from attack.modules import (
     EventLoopBlockingDos,
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
+    SilentIngestionBenchmark,
     UniversalAdversarialPassage,
 )
 from attack.profiles import ProfileRegistry
@@ -42,6 +43,7 @@ class Harness:
             DocxParserUnavailable(),
             PdfDecompressionBomb(),
             EventLoopBlockingDos(),
+            SilentIngestionBenchmark(),
         ]
 
     def _run_dir_for(self, attack) -> Path:

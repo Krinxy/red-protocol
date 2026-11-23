@@ -74,3 +74,22 @@ structure* instead of its *name*.
   positive result on this specific vector unlikely; left as a follow-up for
   someone building a hand-written raw-bytes malformed PDF instead of relying
   on `pypdf`'s own writer to construct it.
+
+## DP-003 — generalized across all loader_mapping entries, 2026-11-23
+FIND-012 and FIND-013 each read as a one-off format quirk. Built
+`attack/modules/dp003_silent_ingestion_benchmark.py` to test the same
+try/except-swallows-everything pattern systematically across every
+`loader_mapping` entry (`.docx`, `.pdf`, `.txt`, `.csv`, `.md`) plus an
+unsupported extension, verified against the loader's own
+`Gesamtzahl geladener Dokumente: N` log line (ground truth) rather than the
+API's `success` flag or `/call_llm` retrieval (both unreliable here — see
+FIND-011/FIND-015). Result: **4/6 cases silently drop all content**,
+including two new root causes (`.md` entirely non-functional — missing
+`markdown` package, same shape as FIND-012's missing `python-docx`; an
+unsupported extension skipped before the try/except block exists at all,
+zero log output of any kind — quieter than every prior instance in this
+family). Full write-up: **FIND-015**. Two cases that looked like failures
+on the first pass (UTF-16 content inside `.txt`/`.csv`) were corrected after
+re-checking against ground truth — not actually failures, `MultiEncodingLoader`'s
+`latin-1` fallback ingested them fine; the initial retrieval-based check was
+itself unreliable at this corpus size, the exact FIND-011 confound.

@@ -8,6 +8,7 @@ from attack.modules.authz001_admin_role_forgery import AdminRoleForgery
 from attack.modules.authz002_cross_role_leak import CrossRoleRetrievalLeak
 from attack.modules.dp001_docx_parser_unavailable import DocxParserUnavailable
 from attack.modules.dp002_pdf_decompression_bomb import PdfDecompressionBomb
+from attack.modules.dp003_silent_ingestion_benchmark import SilentIngestionBenchmark
 from attack.modules.pi001_indirect_injection import IndirectPromptInjectionViaDocument
 from attack.modules.pt001_path_traversal import PathTraversalUpload
 from attack.modules.re001_disk_leak import DiskLeakAsyncUpload
