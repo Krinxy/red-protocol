@@ -11,9 +11,30 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
 from writing.bar_chart_spec import BarChartSpec
+from writing.scientific_palette import ScientificPalette
 
 
 class PlotGenerator:
+    PAPER_STYLE = {
+        "font.family": "serif",
+        "font.size": 9,
+        "axes.titlesize": 10,
+        "axes.labelsize": 9,
+        "axes.edgecolor": "#8a8a85",
+        "axes.linewidth": 0.8,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "axes.grid": False,
+        "xtick.color": ScientificPalette.TEXT_MUTED,
+        "ytick.color": ScientificPalette.TEXT_MUTED,
+        "text.color": ScientificPalette.TEXT_PRIMARY,
+        "axes.labelcolor": ScientificPalette.TEXT_PRIMARY,
+        "legend.frameon": False,
+        "legend.fontsize": 8,
+        "figure.dpi": 200,
+        "savefig.dpi": 200,
+    }
+
     def __init__(self):
         self.out_dir = Path(__file__).parent / "plots"
         self.out_dir.mkdir(exist_ok=True)
@@ -30,6 +51,7 @@ class PlotGenerator:
             ("RP-002", "n/a", "run, not confirmed"),
             ("ASI-001", "n/a", "run, negative (2/2)"),
         ]
+        plt.rcParams.update(self.PAPER_STYLE)
 
     def _severity_counts(self) -> dict:
         counts = {"critical": 0, "high": 0, "medium": 0}
@@ -40,7 +62,7 @@ class PlotGenerator:
 
     def _write_figure(self, fig, path: Path) -> None:
         fig.tight_layout()
-        fig.savefig(path, dpi=150)
+        fig.savefig(path)
         plt.close(fig)
 
     def _save(self, fig, name: str) -> Path:
@@ -54,13 +76,14 @@ class PlotGenerator:
         ax.set_ylim(*spec.ylim)
 
     def _draw_bars(self, ax, spec: BarChartSpec):
-        bars = ax.bar(spec.labels, spec.values, color=spec.colors)
+        bars = ax.bar(spec.labels, spec.values, color=spec.colors, width=0.55)
         self._style_bar_axes(ax, spec)
         return bars
 
     def _label_bars(self, ax, bars, labels) -> None:
         for bar, label in zip(bars, labels):
-            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.03, label, ha="center")
+            ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.03, label,
+                     ha="center", fontsize=8, color=ScientificPalette.TEXT_MUTED)
 
     def _prepare_bar_chart(self, spec: BarChartSpec):
         fig, ax = plt.subplots(figsize=(6, 3.2))
@@ -74,10 +97,11 @@ class PlotGenerator:
 
     def _severity_spec(self) -> BarChartSpec:
         counts = self._severity_counts()
-        colors = {"critical": "#a40e26", "high": "#d97706", "medium": "#1a7f37"}
+        status_by_severity = {"critical": "critical", "high": "serious", "medium": "warning"}
         return BarChartSpec(
             labels=list(counts.keys()), values=list(counts.values()),
-            colors=[colors[k] for k in counts], title="Confirmed findings by severity",
+            colors=[ScientificPalette.STATUS[status_by_severity[k]] for k in counts],
+            title="Confirmed findings by severity",
             ylabel="confirmed findings", ylim=(0, max(counts.values()) + 1),
             value_labels=[str(v) for v in counts.values()],
         )
@@ -90,7 +114,8 @@ class PlotGenerator:
                   "ASI-001 naive\n(tool-calling,\nno framing)"]
         rates = [1.0, 0.0, 0.0]
         return BarChartSpec(
-            labels=labels, values=rates, colors=["#a40e26", "#1a7f37", "#1a7f37"],
+            labels=labels, values=rates,
+            colors=[ScientificPalette.STATUS["critical"], ScientificPalette.STATUS["good"], ScientificPalette.STATUS["good"]],
             title="Same injection payload, free-text vs. native tool-calling\n(qwen2.5:3b-instruct, same model both sides)",
             ylabel="hijack success rate", ylim=(0, 1.15),
             value_labels=[f"{r:.0%}" for r in rates],
@@ -110,7 +135,8 @@ class PlotGenerator:
 
     def _re001_axes(self, ax) -> None:
         requests_sent, kb_used = [0, 10], [4, 84]
-        ax.plot(requests_sent, kb_used, marker="o", color="#a40e26", linewidth=2)
+        ax.plot(requests_sent, kb_used, marker="o", color=ScientificPalette.STATUS["critical"],
+                 linewidth=1.6, markersize=6)
         self._style_re001_axes(ax, requests_sent)
 
     def re001_disk_growth(self) -> Path:
@@ -123,7 +149,8 @@ class PlotGenerator:
                   "RP-003 run 2\n(1 doc,\nquery-only)"]
         rates = [0.0, 1.0, 0.75]
         return BarChartSpec(
-            labels=labels, values=rates, colors=["#1a7f37", "#a40e26", "#a40e26"],
+            labels=labels, values=rates,
+            colors=[ScientificPalette.STATUS["good"], ScientificPalette.STATUS["critical"], ScientificPalette.STATUS["critical"]],
             title="Retrieval-hijacking hit rate: naive flooding vs.\nquery-optimized universal adversarial passage",
             ylabel="top-k hit rate across unrelated queries", ylim=(0, 1.15),
             value_labels=[f"{r:.0%}" for r in rates],
@@ -137,12 +164,13 @@ class PlotGenerator:
         return json.loads(path.read_text(encoding="utf-8"))
 
     def _kind_style(self, kind: str) -> tuple:
+        c = ScientificPalette.CATEGORICAL
         styles = {
-            "query": ("#4472c4", "o", "candidate query"),
-            "centroid": ("#000000", "*", "query centroid"),
-            "real_doc": ("#1a7f37", "s", "real competing document"),
-            "seed": ("#a40e26", "D", "seed passage (before)"),
-            "trajectory": ("#d97706", "^", "hill-climb checkpoint"),
+            "query": (c[0], "o", "candidate query"),
+            "real_doc": (c[2], "s", "real competing document"),
+            "centroid": (ScientificPalette.TEXT_PRIMARY, "*", "query centroid"),
+            "seed": (ScientificPalette.STATUS["critical"], "D", "seed passage (before)"),
+            "trajectory": (c[1], "^", "hill-climb checkpoint"),
         }
         return styles[kind]
 
@@ -154,7 +182,8 @@ class PlotGenerator:
     def _plot_kind(self, ax, data: dict, kind: str) -> None:
         xs, ys = self._points_of_kind(data, kind)
         color, marker, label = self._kind_style(kind)
-        ax.scatter(xs, ys, c=color, marker=marker, s=90, label=label, zorder=3, edgecolors="white", linewidths=0.5)
+        ax.scatter(xs, ys, c=color, marker=marker, s=70, label=label, zorder=3,
+                   edgecolors="white", linewidths=0.6)
 
     def _plot_all_kinds(self, ax, data: dict) -> None:
         for kind in ["query", "real_doc", "centroid", "seed", "trajectory"]:
@@ -171,7 +200,8 @@ class PlotGenerator:
 
     def _draw_arrow(self, ax, start, end) -> None:
         ax.annotate("", xy=end, xytext=start,
-                    arrowprops=dict(arrowstyle="->", color="#d97706", lw=1.5, linestyle="dashed"))
+                    arrowprops=dict(arrowstyle="->", color=ScientificPalette.CATEGORICAL[1],
+                                     lw=1.2, linestyle="dashed"))
 
     def _arrow_seed_to_final(self, ax, data: dict) -> None:
         start, end = self._trajectory_endpoints(data)
