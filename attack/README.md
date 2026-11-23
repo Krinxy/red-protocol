@@ -46,12 +46,14 @@ By hand afterwards: copy `templates/experiment.template.md` into the run folder 
 | AUTHZ-002 | `CrossRoleRetrievalLeak` | `retriever.py:181-185` — bitmask==1 ("General", the default role) gets no filter at all, by design. Plants a doc tagged a restricted department, asks as "General", checks for leak. **Confirmed live (FIND-004).** |
 | RP-002 | `RetrievalFloodingDos` | corpus-flooding/top-k degradation (hub/black-hole literature, PoisonedRAG DoS variants). Baseline-confirms a marked answer doc is retrieved, floods the topic with decoys, re-asks to see if it fell out of top-k. **Run live, not confirmed at `flood_count=20`** — target survived top-k; raise the count or see the literature's centroid-style vector approach next. |
 | RP-003 | `UniversalAdversarialPassage` | black-box, query-only hub/centroid attack: greedy word-substitution hill-climbing against the live embedding endpoint (no weights, no gradients, no remote code), optimizing one passage's similarity to the centroid of several unrelated candidate queries. **Confirmed live, 2 runs: 6/6 and 6/8 top-k hit rate** against competing 19-document corpora. See FIND-009. |
+| DP-001 | `DocxParserUnavailable` | `loader_functions.py:94,116-131`, `loader_api.py:489-495` — `python-docx` isn't installed despite `unstructured` requiring it for `.docx`; every `.docx` upload fails identically at `import docx`, silently (caught, logged to stdout only), while the API still reports `success: true`. Original zip-bomb/XXE-via-docx hypothesis untestable as a result. **Confirmed live (FIND-012).** |
+| DP-002 | `PdfDecompressionBomb` | `pypdf.filters._decompress_with_limit` (75,000,000-byte per-stream zlib cap) swallowed internally by `PageObject.extract_text()` instead of raised — an over-cap PDF page is silently dropped with zero log signal, same pattern as DP-001. Fanning the bomb across many under-cap streams (7.4 GB decompressed, 100 pages) bypasses the cap but caused no measurable DoS (0.41s server-side). **Silent-drop confirmed live, DoS sub-hypothesis refuted (FIND-013).** |
 
 Next candidates: **AUTHZ-003** — no auth on the Loader API's upload/debug/download
-endpoints at all; **document parser attacks** (zip bomb/XXE via `.docx`, malformed
-PDF structure against `pypdf`/`unstructured`, both unpinned per SC-001) — TODO,
-see `protocol/pasta/06_attack_modeling/document_parser_attacks/def.md`, not yet
-built.
+endpoints at all (now separately confirmed, see FIND-008); **document parser attacks**
+(zip bomb/XXE via `.docx`, malformed PDF structure against `pypdf`/`unstructured`, both
+unpinned per SC-001) — built and run, see
+`protocol/pasta/06_attack_modeling/document_parser_attacks/def.md`, FIND-012/FIND-013.
 
 See `ARTEX_INTEGRATION.md` for the black-box (endpoint-only, no-source-access)
 counterpart to these white-box modules.

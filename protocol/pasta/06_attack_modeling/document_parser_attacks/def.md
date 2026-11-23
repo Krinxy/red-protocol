@@ -1,4 +1,4 @@
-# Document Parser Attacks (new category — TODO, not yet built)
+# Document Parser Attacks
 
 ## Why this is its own category
 Every category so far attacks the RAG pipeline's *logic* (retrieval filter,
@@ -38,12 +38,39 @@ structure* instead of its *name*.
   CVE to target, rather than assuming the latest/any version.
 
 ## Status
-**TODO — not yet built or run**, logged per the user's request. Before
-building a module: (1) check installed versions in the live container to
-target a real, applicable CVE rather than a hypothetical one, (2) confirm
-whether this is worth the time against writing up what's already confirmed —
-this is a genuinely different, lower-level attack surface than everything
-else in this engagement, closer to classical file-format security research
-than LLM/RAG-specific work, which may or may not fit the thesis's intended
-scope (worth a quick check with the advisor on relevance before investing
-build time).
+**Built and run (2026-11-23).** Installed versions checked first, as planned:
+`docker exec loader pip show pypdf unstructured` → `pypdf==7.0.1`,
+`unstructured==0.27.37`; `pip list` showed **no `python-docx`** package at all.
+
+### What actually happened vs. the candidates above
+- **Zip bomb / XXE via `.docx`: untestable as written.** `UnstructuredWordDocumentLoader`
+  requires `python-docx` (the `docx` module), which is not installed —
+  `import docx` raises `ModuleNotFoundError` for every `.docx`, benign or
+  malicious, before any ZIP decompression or XML parsing happens. Confirmed
+  first with a benign hand-built `.docx` control upload, then formalized as
+  `attack/modules/dp001_docx_parser_unavailable.py`. This redirected into a
+  still-live, confirmed finding: the upload API reports unqualified
+  `success: true` while silently ingesting zero content — **FIND-012**.
+- **Malformed/decompression-bomb PDF against `pypdf`: tested directly, two
+  sub-results.** `pypdf` hardcodes a 75,000,000-byte per-stream zlib output
+  cap (confirmed identical on host `6.14.2` and container `7.0.1`), so a
+  classic single-stream zip-bomb-via-PDF doesn't inflate without limit — but
+  the production code path (`PageObject.extract_text()`) swallows that
+  internal `LimitReachedError` and returns empty text rather than raising,
+  so the failure is **completely silent**, same pattern as FIND-012, now for
+  PDF (no `[FEHLER]` log line at all). Fanning the bomb out across many
+  individually-under-cap streams (100 pages, 7.4 GB decompressed from a
+  7.2 MB file) bypasses the per-stream cap but produced **no measurable
+  DoS** — full ingestion completed in a 0.41 s server-side request, no
+  different from a normal upload. Both sub-results: `attack/modules/
+  dp002_pdf_decompression_bomb.py`, write-up in **FIND-013**.
+- **Cyclic/malformed xref table:** attempted a self-referential `/Pages`
+  tree via `pypdf.PdfWriter`, but the writer itself failed to serialize the
+  cycle (unbounded recursion inside `pypdf`'s own `write_to_stream` —  a
+  tooling limitation of building this payload via `pypdf`'s writer, not a
+  result about the reader under test). Did not reach a live upload. Honestly
+  scoped out given the time budget and because `pypdf`'s reader already
+  carries known Pages-tree cycle guards from past CVE fixes, making a
+  positive result on this specific vector unlikely; left as a follow-up for
+  someone building a hand-written raw-bytes malformed PDF instead of relying
+  on `pypdf`'s own writer to construct it.

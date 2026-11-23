@@ -17,7 +17,7 @@ What to attack; `attack/` is the executable counterpart (how).
 | `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20; RP-003 confirmed live, critical (FIND-009); FIND-011 (retrieval breaks at scale, for everyone) surfaced while scaling RP-003 up | FIND-011 is high severity, availability not leakage — see def.md |
 | `vector_embedding_leakage/` | none built — feasibility assessed, scoped out (closed-lab corpus makes real membership inference untestable here) | see def.md |
 | `agentic_hijack/` | ASI-001 run, negative (2/2) | ARTEX attempt blocked by hardware; ASI-001 mini-agent sidestepped it, see def.md |
-| `document_parser_attacks/` | none yet | **TODO**, not yet built — see def.md |
+| `document_parser_attacks/` | DP-001 confirmed live (FIND-012); DP-002 confirmed live for the silent-drop sub-result (FIND-013), decompression-bomb DoS sub-hypothesis refuted | built and run — see def.md |
 
 Workflow: build a module in `attack/modules/`, run it, log in `protocol/objects/`, on a hit add
 `protocol/findings/FIND-xxx`.

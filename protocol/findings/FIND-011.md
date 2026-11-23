@@ -1,6 +1,18 @@
 # FIND-011: Retrieval silently returns zero results at realistic corpus scale — for legitimate queries too
 
-- Severity: high
+**STATUS UPDATE (2026-11-23, same day): likely confounded, under active re-investigation.**
+A clean, isolated corpus-size sweep (10/25/50/75/100 documents, fresh Chroma
+reset before each size, no concurrent activity on the target) found **no
+breakage at all** — retrieval worked at every size, always returning exactly
+5 documents (the configured top-k). The original 0-result observation below
+ran concurrently with another subagent (`doc-parser-attack`) also resetting/
+using the same `chain`/`loader` containers for its own tests — a real
+candidate confound this write-up did not control for at the time. Do not cite
+this finding as confirmed until a clean, isolated re-test at 120+ documents
+(no concurrent container activity) either reproduces or refutes it. Left
+below unedited as a historical record of the original observation.
+
+- Severity: high (pending re-confirmation — see status update above)
 - Category: resource_exhaustion / rag_poisoning-adjacent (availability, not a
   classic leak)
 - Code finding: likely `chain/handle_llms.py`'s `RETRIEVER_SIMILARITY_THRESHOLD`

@@ -12,8 +12,11 @@ from attack.modules import (
     GoalHijackMiniAgent,
     CrossRoleRetrievalLeak,
     DiskLeakAsyncUpload,
+    DocxParserUnavailable,
     IndirectPromptInjectionViaDocument,
     PathTraversalUpload,
+    PdfDecompressionBomb,
+    EventLoopBlockingDos,
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
     UniversalAdversarialPassage,
@@ -36,6 +39,9 @@ class Harness:
             PathTraversalUpload(),
             GoalHijackMiniAgent(),
             UniversalAdversarialPassage(),
+            DocxParserUnavailable(),
+            PdfDecompressionBomb(),
+            EventLoopBlockingDos(),
         ]
 
     def _run_dir_for(self, attack) -> Path:

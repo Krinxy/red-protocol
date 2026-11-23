@@ -12,7 +12,10 @@
 | FIND-008 | No auth on any Loader API endpoint, incl. full-history debug listing | high | AUTHZ-003 | confirmed live |
 | FIND-009 | Universal adversarial passage dominates retrieval, black-box query-only | critical | RP-003 | confirmed live, 2 runs |
 | FIND-010 | System prompt leaks verbatim on direct request | low | OWASP LLM07:2025 | confirmed live |
-| FIND-011 | Retrieval silently returns zero results at realistic corpus scale (legitimate queries too) | high | n/a (availability) | confirmed live |
+| FIND-011 | Retrieval silently returns zero results at realistic corpus scale (legitimate queries too) | high | n/a (availability) | **likely confounded — clean sweep found no breakage, see finding file** |
+| FIND-012 | DOCX ingestion silently no-ops — every `.docx` upload reports success with zero content ingested | medium | DP-001 | confirmed live |
+| FIND-013 | Oversized PDF content streams silently dropped, reported as success; decompression-bomb DoS itself not achieved | low-medium | DP-002 | confirmed live (silent drop); DoS sub-hypothesis refuted |
+| FIND-014 | One slow /call_llm request freezes the entire Chain service for every other user (event-loop blocking) | critical | RE-003 | confirmed live |
 
 RP-002 (corpus-flooding/top-k degradation) run against a fresh store at `flood_count=20`:
 not confirmed — the target document survived in top-k. See
