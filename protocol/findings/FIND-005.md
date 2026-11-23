@@ -3,7 +3,8 @@
 - Severity: critical
 - Category: authz_bypass
 - Code finding: AUTHZ-001 (`chain/chain_api.py:31`, `chain/retriever.py:40-45,169-173`)
-- Confirmed by: `protocol/objects/20261122_AUTHZ-001_isolated`
+- Confirmed by: `protocol/objects/20261122_150806_AUTHZ-001_isolated` (path corrected during
+  fp-check verification — was missing the timestamp segment, pointed at nothing)
 
 ## Summary
 No login/auth call of any kind was made. A single `POST /call_llm` with
