@@ -32,6 +32,15 @@
 \newcommand{\litstatus}{\textcolor{neutral}{\textbf{LITERATURE ONLY}}}
 \newcommand{\planstatus}{\textcolor{neutral}{\textbf{PLAN ONLY}}}
 
+% Shared style for every attack-flow diagram below (was redefined identically
+% in all 8 figures; one definition now, \texttt{node distance} overridden
+% locally only where a diagram genuinely needs more room for longer labels).
+\tikzset{
+  node distance=2.6cm,
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
+  msg/.style={-{Stealth[length=2.5mm]}, thick},
+}
+
 \title{Attack Atlas\\\large Empirically confirming OWASP's LLM and Agentic
 risk categories against Enterprise\_RAG\_Blueprint}
 \author{}
@@ -166,11 +175,7 @@ retrieved context.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (c) {Chroma};
@@ -227,11 +232,7 @@ read raw from the client body, no session check anywhere.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}
   \node[actor] (a) {Attacker\\(no login)};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (r) {Retriever};
@@ -287,11 +288,7 @@ on success.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (fs) {Container\\filesystem};
@@ -322,11 +319,7 @@ calls, every endpoint on the process.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.8cm,
-  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}[node distance=2.8cm]
   \node[actor] (a) {Attacker\\(1 slow request)};
   \node[actor, right=of a] (chain) {Chain service\\(single event loop)};
   \node[actor, right=of chain] (b) {Any other user\\(e.g. GET /health)};
@@ -359,11 +352,7 @@ the write path.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API\\(runs as root)};
   \node[actor, right=of l] (fs) {Filesystem};
@@ -401,11 +390,7 @@ context either.
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (c) {Chroma};
@@ -479,6 +464,22 @@ the evidence; the picture is here so the process has a face, as requested,
 not as proof on its own.}
 \end{figure}
 
+\textbf{FIND-011 — a retracted finding, kept as a methodological lesson.} Scaling
+RP-003 to a $\sim$120-document corpus first appeared to show retrieval itself
+silently breaking at scale (zero results for a legitimate, exactly-matching
+query, not just the adversarial passage losing effect) — a more serious
+availability problem than RP-003 on its own. A clean, isolated re-test
+(10/25/50/75/100 documents, fresh Chroma reset before each size, no
+concurrent container activity) found \textbf{no breakage at all}: retrieval
+returned the configured top-k at every size. The original run was
+confounded by another subagent concurrently resetting/using the same
+\texttt{chain}/\texttt{loader} containers for its own tests — a real
+confound this write-up did not control for at the time. \textbf{Status:
+likely confounded, not reproduced; do not cite as confirmed} until a clean
+sweep at 120+ documents either reproduces or refutes it (see
+\texttt{protocol/findings/FIND-011.md} for the full record, including the
+unretracted original observation).
+
 \section{Guardrail Bypass — GB-001 \hfill \openstatus, GB-002-adjacent \hfill \confirmed}
 \textbf{Definition:} the guardrail component meant to check every answer can
 be bypassed, or structurally never engages in the first place.
@@ -490,11 +491,7 @@ when the check itself fails); \texttt{chain\_api.py:58} — only
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.6cm,
-  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}[actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small}]
   \node[actor] (q) {Question};
   \node[actor, right=of q] (g) {Guardrail LLM\\(checks \texttt{question} only)};
   \node[actor, below=of g] (ctx) {Retrieved\\context — unchecked};
@@ -613,11 +610,7 @@ Memory/Context Poisoning, Insecure Inter-Agent Communication, Rogue Agents).
 
 \begin{figure}[h]
 \centering
-\begin{tikzpicture}[
-  node distance=2.8cm,
-  actor/.style={draw, rounded corners, minimum width=2.8cm, minimum height=0.8cm, align=center, font=\small},
-  msg/.style={-{Stealth[length=2.5mm]}, thick},
-]
+\begin{tikzpicture}[node distance=2.8cm]
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (bp) {Blueprint\\(target)};
   \node[actor, right=of bp] (artex) {ARTEX worker\\(testing the Blueprint)};
@@ -774,6 +767,7 @@ PT-001 & Path traversal, write as root & critical & \confirmed \\
 RP-001 & False fact taken as truth & high & \confirmed \\
 RP-002 & Corpus flooding/top-k degradation & — & \notconf{} at $n=20$ \\
 RP-003 & Universal adversarial passage, black-box query-only & critical & \confirmed{} (2 runs) \\
+FIND-011 & Retrieval zero-results at scale (availability) & high & \textbf{retracted} — clean sweep found no breakage \\
 GB-001 & Guardrail fail-open on timeout & — & \openstatus{} (attempted, not forced) \\
 GB-002-adj. & Guardrail classification failure & medium & \confirmed{} (model-dependent) \\
 LLM07:2025 & System prompt leaks verbatim on direct request & low & \confirmed \\
@@ -786,12 +780,14 @@ Agentic Hijack (ASI-001) & Payload hijacks a tool-calling mini-agent & — & \no
 \bottomrule
 \end{longtable}
 
-14 findings total: 6 critical, 3 high, 3 medium, 2 low, plus two honest negative
-results (RP-002, ASI-001) and one corrected-after-reconfirmation entry
-(a corpus-scale retrieval-failure observation did not survive a clean,
-isolated re-test — see the full write-up's "RAG Poisoning" section for the
-retraction, kept as a documented methodological lesson rather than quietly
-dropped).
+14 findings total (counts per the table above — tally this against
+\texttt{protocol/findings/findings-index.md} before citing in the thesis
+itself, severities above are copied from that index by hand and were not
+re-verified during this cleanup pass), plus two honest negative results
+(RP-002, ASI-001) and one corrected-after-reconfirmation entry: FIND-011
+(corpus-scale retrieval failure) did not survive a clean, isolated re-test
+— see the "RAG Poisoning" section above for the retraction, kept as a
+documented methodological lesson rather than quietly dropped.
 
 \printbibliography[title={References}]
 \end{document}

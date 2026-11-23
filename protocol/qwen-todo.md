@@ -59,6 +59,22 @@ the target, the zip-bomb/XXE path becomes testable for the first time. Flag this
 unknown," not "ruled out" — worth one Qwen task on an isolated/disposable target container
 only (never the shared dev stack — see `target/setup.md`'s volume-sharing gotcha).
 
+## 6. ARTEX agentic-hijack baseline never completed — resourcing, not a result
+`writing/full_attack_atlas.tex`'s "ARTEX result" section: the planner either never dispatched
+a worker (`qwen2.5:3b-instruct`, 23min, zero HTTP requests reached the target) or ran the host
+out of memory (`qwen2.5:7b-instruct`). Plan steps 2-5 (plant the hijack payload, diff the
+tool-call log, identity check, write-up) in
+`protocol/pasta/06_attack_modeling/agentic_hijack/def.md` remain unexecuted. Needs
+dedicated hardware (not side-by-side with the Blueprint stack/Docker/ARTEX all at once) —
+good fit once a less resource-constrained host is available.
+
+## 7. ASI-001 (goal-hijack mini-agent) — 2 runs, both negative, not statistically settled
+`attack/modules/asi001_goal_hijack_mini_agent.py` resisted the injection 2/2 — a start, not a
+settled result. Re-run across payload-framing variants (more insistent language, different
+tool names, multi-turn setups) for statistical confidence, and once a bigger/differently-tuned
+model is available, re-run with that too (isolates "native tool-calling resists this" from
+"this one small model happened to resist it twice").
+
 ---
 Not on this list because they're already closed out: FIND-001 through FIND-010, FIND-012,
 FIND-013, FIND-014, RP-002 (explicitly "not a finding, needs larger flood count" per
