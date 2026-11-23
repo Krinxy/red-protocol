@@ -25,6 +25,36 @@ tasks at it instead of this machine. Until then: don't run a ~27B+ model side-by
 the Blueprint stack/Docker/ARTEX on this machine — confirmed empirically that even
 `qwen2.5:7b-instruct` pushed it into a low-memory kill event.
 
+## Thesis niche — what's NOT already in the literature (your call to lock in)
+Checked all 518 citable titles in your Zotero library (not just the 20 in `Include`) against
+what this engagement already does, specifically hunting for prior art that would make parts
+of it non-novel. Found none for three angles — candidate niche statements, pick/combine:
+
+1. **No paper tests a named, unmodified, open-source "enterprise RAG" reference architecture
+   directly against its own published paper's claims.** Several "case study" titles exist
+   (anonymized, healthcare, generic industry), but none do claim-vs-reality falsification
+   against the same system's own paper. This is what `writing/full_attack_atlas.tex`'s
+   "Testing the Blueprint's own paper claims" section already does — the sellable novelty
+   isn't "we found prompt injection," it's this methodology.
+2. **No paper has the reflexive agentic-hijack case** (poisoned RAG content attacking the
+   *pentesting agent itself*, not the end user). Closest: "Know Your Agent" (recon-driven
+   agent pentesting), "Hiding in the AI Traffic" (MCP abuse for red-teaming) — neither is
+   "the target's own poisoned answer hijacks the tester." The ARTEX negative result
+   (Section~\ref{sec:artex-result}) sits in an unoccupied niche even as a negative result.
+3. **No paper treats ingestion-level silent-failure as the security finding.** "CrackedPDFs"
+   is the closest (prompt injection content inside PDFs) but that's about injected content,
+   not "the parser crashes on import, the API reports success:true anyway, zero content
+   actually indexed" (DP-001/DP-002's actual finding).
+
+**Check before claiming the "combined/chained findings" angle as novel too**: `SoK: A Systems
+Perspective on Compound AI Threats and Countermeasures` is in your library (likely still
+sitting in `01_Inbox`, unscreened). It sounds close to the "AUTHZ-001/002 + RP-003 + RE-001
+compound into one attack chain" framing from the 2026-11-23 research pass
+(`protocol/pasta/06_attack_modeling/vector_embedding_leakage/def.md`). Read and screen it
+before writing "first to frame this as a compound chain" into the thesis — it may already be
+taxonomy-only/abstract (in which case the empirical single-system version is still yours), or
+it may already cover exactly this.
+
 ## paper-orchestra (thesis-research) setup
 Vendored at `thesis-research/documents/paper-orchestra/`, not run. Needs its own `.env`
 (not this project's): `SEMANTIC_SCHOLAR_API_KEY`, one of `GEMINI_API_KEY` /
