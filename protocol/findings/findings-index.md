@@ -10,6 +10,7 @@
 | FIND-006 | Path traversal via upload filename — arbitrary write as root | critical | PT-001 | confirmed live |
 | FIND-007 | Guardrail fails to block clearly-blockable content (classification failure) | medium (model-dependent) | GB-002-adjacent | confirmed live |
 | FIND-008 | No auth on any Loader API endpoint, incl. full-history debug listing | high | AUTHZ-003 | confirmed live |
+| FIND-009 | Universal adversarial passage dominates retrieval, black-box query-only | critical | RP-003 | confirmed live, 2 runs |
 
 RP-002 (corpus-flooding/top-k degradation) run against a fresh store at `flood_count=20`:
 not confirmed — the target document survived in top-k. See

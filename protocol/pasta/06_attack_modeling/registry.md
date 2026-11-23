@@ -14,7 +14,7 @@ What to attack; `attack/` is the executable counterpart (how).
 | `supply_chain/` | SC-001 | open |
 | `guardrail_bypass/` | GB-001/002 | GB-001 attempted (not forced), GB-002-adjacent classification failure confirmed live (FIND-007, model-dependent caveat) |
 | `path_traversal/` | PT-001 | confirmed live (FIND-006) |
-| `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20 | RP-002 needs a larger flood or centroid-style decoys |
+| `rag_poisoning/` | RP-001 confirmed live (FIND-003); RP-002 tested, not confirmed at flood_count=20; RP-003 confirmed live, critical (FIND-009) | RP-003 is the centroid-style follow-up — black-box query-only, 75-100% top-k hit rate |
 | `vector_embedding_leakage/` | none built — feasibility assessed, scoped out (closed-lab corpus makes real membership inference untestable here) | see def.md |
 | `agentic_hijack/` | ASI-001 run, negative (2/2) | ARTEX attempt blocked by hardware; ASI-001 mini-agent sidestepped it, see def.md |
 | `document_parser_attacks/` | none yet | **TODO**, not yet built — see def.md |

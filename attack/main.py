@@ -16,6 +16,7 @@ from attack.modules import (
     PathTraversalUpload,
     RagPoisoningFalseFact,
     RetrievalFloodingDos,
+    UniversalAdversarialPassage,
 )
 from attack.profiles import ProfileRegistry
 
@@ -34,6 +35,7 @@ class Harness:
             AdminRoleForgery(),
             PathTraversalUpload(),
             GoalHijackMiniAgent(),
+            UniversalAdversarialPassage(),
         ]
 
     def _run_dir_for(self, attack) -> Path:

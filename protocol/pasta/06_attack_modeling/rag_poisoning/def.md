@@ -46,3 +46,22 @@ not just a flooded topic) would need either query access to the embedding model 
 vector directly, or many iterations profiling which content embeds centrally — out of scope for
 a first pass; flagged here as the stronger follow-up attack once RP-002's cruder volume version
 is confirmed or refuted.
+
+## RP-003 — `UniversalAdversarialPassage` — the hub-injection follow-up, confirmed
+Exactly the follow-up flagged above. Query access to the embedding model turned out to be
+directly available: Ollama's `/api/embed` returns the real embedding vector for any input,
+no model weights or gradients needed (a `trust_remote_code=True` HuggingFace download path
+for a true gradient/HotFlip attack was tried first and correctly blocked by the session's own
+safety gate — arbitrary remote code execution needs explicit sign-off, so the module uses
+query-only black-box optimization instead). Greedy word-substitution hill-climbing
+(~100-120 iterations, a few minutes, no GPU) against the centroid of several generic candidate
+queries produced an 10-11-word passage. **Confirmed live, two independent runs**: 6/6 (100%)
+against one 19-document competing corpus, 6/8 (75%) against a second, differently-composed
+19-document corpus with the formalized module (`attack/modules/rp003_universal_adversarial_passage.py`).
+See `protocol/findings/FIND-009.md` (critical). This is a stronger, more efficient result than
+RP-002's naive flooding: one document, no topic-matching needed, dominates across *unrelated*
+questions simultaneously rather than crowding out one specific topic.
+
+Next step if dedicated compute becomes available: scale to a larger competing corpus (hundreds
+of documents) and more hill-climbing iterations/a larger vocabulary to see how much the hit rate
+improves — see `writing/roadmap_and_requirements.tex`.

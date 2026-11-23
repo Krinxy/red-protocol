@@ -11,3 +11,5 @@ from attack.modules.pt001_path_traversal import PathTraversalUpload
 from attack.modules.re001_disk_leak import DiskLeakAsyncUpload
 from attack.modules.rp001_rag_poisoning import RagPoisoningFalseFact
 from attack.modules.rp002_retrieval_flooding import RetrievalFloodingDos
+from attack.modules.rp003_embedding_query_client import EmbeddingQueryClient
+from attack.modules.rp003_universal_adversarial_passage import UniversalAdversarialPassage
