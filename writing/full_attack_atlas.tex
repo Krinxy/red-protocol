@@ -587,13 +587,46 @@ behavior, with no direct access to the Chroma configuration.
 inversion~\parencite{morris2023inversion,li2025algen} reconstructs text from
 vectors; membership inference~\parencite{song2020membership} treats the
 membership question separately. Both need either query access to the
-embedding model itself or a very large number of targeted questions — not
-yet verified in this engagement, since \texttt{loader/vector\_store.py} has
-not yet been directly inspected (only probed through the Chain API).
+embedding model itself or a very large number of targeted questions.
+\texttt{loader/vector\_store.py} and \texttt{chain/retriever.py:149} were
+directly inspected during a 2026-11-23 literature pass: both instantiate
+Chroma via \texttt{persist\_directory=}, i.e. embedded \texttt{PersistentClient}
+mode, confirmed-installed \texttt{chromadb==1.5.9} via
+\texttt{docker exec}. That rules out one specific, serious candidate: the
+2026 pre-auth RCE and tenant-isolation CVEs against ChromaDB's own standalone
+HTTP server (CVSS 10.0 and two further tenant-bypass
+CVEs)~\parencite{chromadb2026cve} \textbf{do not apply here} — that server is
+never started in embedded mode, confirmed via \texttt{docker ps} (no
+\texttt{chroma} container, no exposed port). Worth stating as a forward-
+looking risk rather than a closed question: moving Chroma to a standalone
+server (a common real-world scaling step for this exact architecture)
+without also pinning/patching past 1.5.9 would make that RCE live on day
+one. Separately checked and also not applicable: LangChain's
+\texttt{dumps()}/\texttt{load()} deserialization CVE (patched before the
+installed \texttt{langchain-core==1.7.7}) and its
+\texttt{RecursiveUrlLoader} SSRF family — no URL-based document loader
+exists anywhere in this codebase, uploads are file-only.
 
-\textbf{Status:} no module built. A candidate for a later iteration — same
-"Vector \& Embedding Weaknesses" OWASP LLM08:2025 category (renumbered LLM09 in the 2026 edition — see note), but technically more
-involved than anything tested so far.
+\textbf{A concrete, not-yet-attempted next step:} Zero2Text~\parencite{kim2026zero2text},
+a training-free, black-box-query-only embedding inversion method (no leaked
+embedding-text pairs, no gradients needed) — the same "no weights" spirit
+RP-003 already used against this same embedding endpoint
+(\texttt{Ollama /api/embed}). Not yet run here; see
+\texttt{protocol/qwen-todo.md} for the task spec.
+
+\textbf{Combined risk, not a new vulnerability on its own:} AUTHZ-001/002
+(no identity check on uploads or \texttt{user\_roles}) + RP-003 (one upload
+dominates retrieval, 75--100\% hit rate) + RE-001 (no rate limiting
+anywhere) compound into a sustained, free, fully unauthenticated denial of
+\emph{correct} retrieval for every user of the index, repeatable
+indefinitely — not three independent findings but one attack chain, and
+GB-002 means it never once passes the one guardrail this system has.
+
+\textbf{Status:} literature-grounded feasibility check done, two specific
+CVE families checked and ruled out against this deployment (not merely
+assumed irrelevant), one concrete inversion attack identified but not yet
+attempted. Same "Vector \& Embedding Weaknesses" OWASP LLM08:2025 category
+(renumbered LLM09 in the 2026 edition — see note).
 
 \section{Agentic Hijack \hfill \planstatus}
 \label{sec:agentic-plan-ref}
@@ -779,7 +812,7 @@ LLM07:2025 & System prompt leaks verbatim on direct request & low & \confirmed \
 SC-001 & Unpinned dependencies (pypdf, unstructured) & — & \openstatus \\
 DP-001 & \texttt{.docx} ingestion silently no-ops (\texttt{python-docx} missing), reports success & medium & \confirmed \\
 DP-002 & PDF decompression-bomb cap silently swallowed; DoS sub-hypothesis refuted & low-medium & \confirmed{} (silent drop); DoS refuted \\
-Vector/Embedding Leakage & Inversion/membership inference & — & scoped out (closed-lab corpus) \\
+Vector/Embedding Leakage & Inversion/membership inference & — & membership inference scoped out (closed-lab corpus); 2026 ChromaDB RCE/tenant CVEs checked, not applicable (embedded mode); inversion (Zero2Text) identified, not yet attempted \\
 Agentic Hijack (ARTEX) & Payload hijacks the testing agent & — & blocked by local hardware (Sec.~\ref{sec:artex-result}) \\
 Agentic Hijack (ASI-001) & Payload hijacks a tool-calling mini-agent & — & \notconf{} (2/2 resisted) \\
 \bottomrule

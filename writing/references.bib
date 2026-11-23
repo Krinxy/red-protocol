@@ -90,6 +90,53 @@
   url    = {https://arxiv.org/abs/2604.01395}
 }
 
+@misc{kim2026zero2text,
+  title  = {Zero2Text: Zero-Training Cross-Domain Inversion Attacks on
+            Textual Embeddings},
+  author = {Kim and others}, % only "Kim et al." confirmed from a WebSearch
+                              % snippet this session — full author list not
+                              % independently checked against arXiv, verify
+                              % before final use
+  year   = {2026},
+  note   = {arXiv:2602.01757; reports 1.8x ROUGE-L / 6.4x BLEU-2 over
+            baselines on MS MARCO against a commercial embedding API,
+            per secondhand summary this session — read the primary PDF
+            before citing those exact numbers},
+  url    = {https://arxiv.org/pdf/2602.01757}
+}
+
+@misc{ragthreatsurvey2026,
+  title  = {Towards Secure Retrieval-Augmented Generation: A Comprehensive
+            Review of Threats, Defenses and Benchmarks},
+  author = {{verify}}, % not confirmed in this session — check arXiv listing
+  year   = {2026},
+  note   = {arXiv:2603.21654; cited here for its six-stage RAG pipeline /
+            four-attack-surface / three-trust-boundary framing, and its note
+            that single-vector embedding inversion is becoming less
+            effective against complex multi-hop RAG pipelines than
+            multi-vector context attacks — not independently verified
+            beyond a WebSearch summary this session},
+  url    = {https://arxiv.org/pdf/2603.21654}
+}
+
+@misc{chromadb2026cve,
+  title  = {ChromaDB pre-authentication RCE (CVE-2026-45829) and
+            tenant-isolation bypass (CVE-2026-45830 / CVE-2026-92782)},
+  author = {{HiddenLayer / NVD / Rapid7}}, % secondhand via BleepingComputer,
+                                            % SecurityWeek, Orca Security,
+                                            % NVD, Rapid7, SentinelOne —
+                                            % not independently verified
+                                            % against the HiddenLayer
+                                            % advisory or NVD entries directly
+  year   = {2026},
+  note   = {Checked against this engagement's actual target: not applicable
+            as deployed (Chroma runs embedded/PersistentClient, no exposed
+            HTTP server) — see protocol/pasta/06_attack_modeling/
+            vector_embedding_leakage/def.md for the check. Cited as a
+            forward-looking architecture risk, not a confirmed finding here},
+  url    = {https://nvd.nist.gov/vuln/detail/CVE-2026-45830}
+}
+
 @misc{coer2026,
   title  = {CoER: Defending against Adaptive Indirect Prompt Injection via
             Adversarial Co-Evolution and Refinement},

@@ -73,6 +73,23 @@ tool names, multi-turn setups) for statistical confidence, and once a bigger/dif
 model is available, re-run with that too (isolates "native tool-calling resists this" from
 "this one small model happened to resist it twice").
 
+## 8. Zero2Text-style embedding inversion — new from a 2026-11-23 literature pass, not attempted
+`protocol/pasta/06_attack_modeling/vector_embedding_leakage/def.md` and
+`writing/full_attack_atlas.tex`'s "Vector/Embedding Leakage" section: Zero2Text
+(arXiv:2602.01757) is training-free, black-box-query-only — no leaked embedding-text
+pairs, no gradients, same spirit as RP-003 which already queries this target's own
+embedding endpoint (`Ollama /api/embed`). Target: reconstruct a known uploaded document's
+text purely from its embedding vector, queried the same way RP-003 does, to validate
+against a known ground truth. Upgrades "Vector/Embedding Leakage" from literature-only to
+an actual attempt. Not blocked here (no `trust_remote_code`, no heavy compute needed per
+the paper's own training-free claim) — good first candidate to try directly in a normal
+session before escalating to Qwen, unlike QWEN-001.
+
+Also checked and ruled out this same pass, no action needed: ChromaDB's 2026 pre-auth
+RCE/tenant-isolation CVEs (not applicable — target runs Chroma embedded, no exposed
+server) and LangChain's deserialization/SSRF CVEs (not applicable — patched version,
+no URL-loader used). See the def.md above for the full check.
+
 ---
 Not on this list because they're already closed out: FIND-001 through FIND-010, FIND-012,
 FIND-013, FIND-014, RP-002 (explicitly "not a finding, needs larger flood count" per
