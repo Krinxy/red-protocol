@@ -82,5 +82,5 @@ disproportionate fraction of retrievals across unrelated queries.
 Not yet re-tested after a fix. Worth testing at larger corpus scale (hundreds
 of documents) and with more hill-climbing iterations/a larger vocabulary to
 establish how much the hit rate improves with more compute — flagged in
-`writing/roadmap_and_requirements.tex` as a good candidate task for dedicated,
+`protocol/qwen-todo.md` (QWEN-001) as a good candidate task for dedicated,
 longer-running compute once available.

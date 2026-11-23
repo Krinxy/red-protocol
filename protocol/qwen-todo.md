@@ -16,17 +16,15 @@ needs `trust_remote_code=True` to load `nomic-embed-text-v1.5` locally, which th
 own classifier denies. No `protocol/objects/*gradient*` or `*hotflip*` run exists — it was
 specified, not executed. This is the clearest "assign to Qwen, not Claude" case in the repo.
 
-## 2. PASTA stage 7 is empty — `protocol/mitigations/` has zero content
-`protocol/pasta/07_risk_impact_analysis/def.md` says countermeasures belong in
-`protocol/mitigations/proposals/` and re-test results in `protocol/mitigations/retest-results/`.
-Neither subfolder exists. 14 confirmed findings (FIND-001..014) have no written fix proposal
-and no re-test-after-fix record anywhere. This is the single biggest structural gap in the
-repo — the record stops at "confirmed vulnerable," never reaches "confirmed mitigated."
-Qwen can draft `proposals/FIND-xxx.md` (one fix proposal per finding, from the existing
-"Fix proposal" section already in most FIND-xxx.md files — they just need to be lifted into
-this folder and, where a fix is actually applicable to re-test, exercised against a patched
-local checkout) for at least the critical ones: FIND-004, FIND-005, FIND-006, FIND-009,
-FIND-014.
+## 2. PASTA stage 7 — partially filled now, still no re-test
+`protocol/mitigations/proposals/` now has FIND-004/005/006/009/014 (the 5 critical
+findings), lifted from each finding's own "Fix proposal" section. Still open:
+- Proposal files for the remaining 9 findings (high/medium/low — FIND-001,002,003,007,
+  008,010,012,013; FIND-011 doesn't need one, it's retracted).
+- `protocol/mitigations/retest-results/` is still completely empty — none of the 5
+  proposals above have actually been applied to a patched local checkout and re-tested.
+  This is now the bigger of the two remaining gaps: the record goes "vulnerable ->
+  proposed fix" but never reaches "confirmed mitigated" anywhere yet.
 
 ## 3. `target/code-findings.md` lists 6 open code findings never attacked live
 All marked `open`, no corresponding FIND-xxx.md or protocol/objects/ run:
