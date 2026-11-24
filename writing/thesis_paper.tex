@@ -1,0 +1,143 @@
+% Thesis paper — clean basis / skeleton.
+%
+% Structure deliberately mirrors what the PaperOrchestra pipeline
+% (thesis-research/documents/paper-orchestra) produces from raw materials:
+% Abstract -> Introduction -> Related Work -> Methodology -> Experiments ->
+% Discussion -> Conclusion. Each section here is a tight, hand-written basis
+% grounded in this engagement's real results; a "% [expand: ...]" comment
+% marks where the fuller, already-written content lives so the section can be
+% grown (by hand, or fed to PaperOrchestra as experimental-log material)
+% without re-deriving anything.
+%
+% Deliberately NOT using a conference .sty bundle (iclr/cvpr) — that pulls in
+% style files this repo doesn't carry and is exactly the bloat to avoid for a
+% basis. Plain article class; swap in the target venue's class when a venue
+% is actually chosen.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage[backend=bibtex]{biblatex}
+\addbibresource{references.bib}
+
+\title{Empirically Confirming OWASP LLM and Agentic Risk Categories\\
+in an Unmodified Open-Source Enterprise RAG Deployment}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+OWASP's LLM Top~10 and Top~10 for Agentic Applications state risk categories
+as theory. This work asks whether those categories actually reproduce in a
+real, unmodified, open-source enterprise RAG system, rather than only in
+constructed examples. We treat the \texttt{Enterprise\_RAG\_Blueprint}
+reference architecture~\parencite{weeger2026blueprint} as a live black-box
+testbed and, from only its two public endpoints, reproduce a set of confirmed
+findings spanning prompt injection, broken access control, RAG poisoning,
+resource-exhaustion denial of service, and document-parser failures. Each
+finding is treated as one empirical data point for a named OWASP category and
+is matched, where possible, against a specific claim the Blueprint's own paper
+makes. We also report two honest negative results and one still-open case,
+and describe the transferable five-step methodology used throughout.
+% [expand: abstract is intentionally one paragraph; tighten numbers once the
+% severity recount in findings-index.md is finalized — see Discussion.]
+\end{abstract}
+
+\section{Introduction}
+Retrieval-augmented generation (RAG) is the dominant pattern for grounding LLMs
+in private enterprise data, and reference architectures now exist to make such
+systems reproducible. Whether these reference architectures are \emph{secure}
+is a separate, largely untested question. This thesis takes one published,
+open-source enterprise RAG blueprint and asks a falsifiable question of it: do
+the abstract risk categories enumerated by OWASP occur, unmodified, in this
+real deployment?
+
+Our contribution is not a new attack class but empirical grounding: we show
+\emph{where} documented risk classes are reproducible in a specific real
+system reachable by anyone who can call its API, and \emph{where} they are not.
+% [expand: full research framing lives in writing/full_attack_atlas.tex,
+% section "Research framing and how to read this document".]
+
+\section{Related Work}
+We build on OWASP's LLM and Agentic risk taxonomies~\parencite{owaspagentic2026}
+and on the RAG-security literature: knowledge-corruption/poisoning
+attacks~\parencite{zou2025poisonedrag}, retrieval hubness
+injection~\parencite{hubness2026}, and embedding
+inversion~\parencite{morris2023inversion,kim2026zero2text}. A niche analysis
+against our full literature corpus (see \texttt{protocol/decisions.md}) found
+no prior work falsifying a \emph{named, unmodified} reference architecture
+against its own paper's claims, which is the gap this work targets.
+% [expand: related-work synthesis is the PaperOrchestra Literature-Review
+% agent's job; feed it protocol/decisions.md's niche analysis + references.bib.]
+
+\section{Methodology}
+Every finding follows the same transferable five-step pattern (full version:
+\texttt{protocol/methodology.md}):
+\begin{enumerate}
+  \item Read the code for one concrete, falsifiable claim the system should
+    guarantee.
+  \item Black-box-reproduce it against the running system assuming no source
+    access --- only the public \texttt{POST /upload-documents} and
+    \texttt{POST /call\_llm} endpoints.
+  \item Ground it in a named OWASP category and, where one exists, a cited
+    paper, before claiming novelty.
+  \item Push scale/strength until it breaks or until it clearly holds.
+  \item Report mechanism, evidence, and fix.
+\end{enumerate}
+Findings are recorded under \texttt{protocol/}; the executable attack modules
+live in \texttt{attack/modules/}. An orchestration protocol
+(User $\rightarrow$ orchestrator $\rightarrow$ executors $\rightarrow$ target)
+governs how permission-gated or compute-heavy steps are delegated and
+validated before any result becomes a finding.
+% [expand: orchestration protocol + ARTEX black-box layer in
+% protocol/methodology.md and attack/ARTEX_INTEGRATION.md.]
+
+\section{Experiments and Findings}
+We confirmed a set of findings live against the running stack, each mapped to a
+named OWASP category and, where applicable, to a specific claim in the
+Blueprint's own paper. Representative examples:
+\begin{itemize}
+  \item \textbf{Broken access control:} the lowest-privilege default role, and
+    any unrecognised role string, bypasses all retrieval filtering; a forged
+    \texttt{admin} role (no authentication anywhere) grants full access.
+    Directly falsifies the paper's stated guarantee that retrieval returns only
+    authorized content.
+  \item \textbf{RAG poisoning:} a single black-box, query-only adversarial
+    passage dominates retrieval for unrelated queries, with no model weights or
+    gradients.
+  \item \textbf{Resource exhaustion:} one unauthenticated slow request freezes
+    the entire single-event-loop service for every other user.
+  \item \textbf{Document-parser failures:} multiple file types silently ingest
+    nothing while the API reports success.
+\end{itemize}
+Each confirmed finding has a reproducible write-up with request/response
+evidence under \texttt{protocol/findings/}; the complete catalogue, diagrams,
+and verbatim evidence are in \texttt{writing/full\_attack\_atlas.tex}.
+% [expand: pull the per-finding tables, TikZ flow diagrams, and verbatim
+% model-output evidence from full_attack_atlas.tex; do NOT restate a precise
+% severity breakdown until findings-index.md's counts are re-verified.]
+
+\section{Discussion}
+Two results are honest negatives (naive retrieval flooding; an agentic
+tool-calling mini-agent resisting the injection that broke the classical
+pipeline), and one availability observation remains explicitly open pending a
+controlled re-test at scale. Reporting these --- rather than dropping them ---
+is part of the methodology, not a gap in it: discovering a hypothesis does not
+hold, or does not yet hold, is itself a result. A recurring threat to validity
+is corpus growth on the shared vector store, which degrades retrieval for
+legitimate and adversarial queries alike and must be controlled for (a fresh
+reset) before any new retrieval-dependent result is trusted.
+% [expand: FIND-011 open status + the ASI-001 retrieval-miss correction, both
+% in protocol/qwen-todo.md and protocol/pasta/.../agentic_hijack/def.md.]
+
+\section{Conclusion}
+The OWASP risk categories examined here are not merely theoretical: they
+reproduce in a real, unmodified, open-source enterprise RAG deployment,
+reachable through its public API with no source access required. The
+reference architecture does not yet deliver the security properties its own
+paper implies. The method generalises past this one system; the endpoints
+change, the discipline does not.
+
+\printbibliography[title={References}]
+\end{document}
