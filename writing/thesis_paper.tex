@@ -1,18 +1,21 @@
-% Thesis paper — clean basis / skeleton.
+% Thesis paper — full draft (not a skeleton).
 %
-% Structure deliberately mirrors what the PaperOrchestra pipeline
-% (thesis-research/documents/paper-orchestra) produces from raw materials:
-% Abstract -> Introduction -> Related Work -> Methodology -> Experiments ->
-% Discussion -> Conclusion. Each section here is a tight, hand-written basis
-% grounded in this engagement's real results; a "% [expand: ...]" comment
-% marks where the fuller, already-written content lives so the section can be
-% grown (by hand, or fed to PaperOrchestra as experimental-log material)
-% without re-deriving anything.
+% Section order per the user's requested division, now fully written out:
+%   1. Approach with the model      (Vorgehen mit dem Model)
+%   2. The model setup              (Was mit dem Model ist)
+%   3. What we could do             (Was wir machen koennten)
+%   4. Attack examples              (Beispiele mit den Angriffen, wie sie aussehen)
+%   5. Further experiments          (weitere Versuche: Qwen, Grok, ...)
 %
-% Deliberately NOT using a conference .sty bundle (iclr/cvpr) — that pulls in
-% style files this repo doesn't carry and is exactly the bloat to avoid for a
-% basis. Plain article class; swap in the target venue's class when a venue
-% is actually chosen.
+% The orchestration protocol is the spine running through every section: the
+% engagement is run by a multi-agent orchestration (human -> orchestrator ->
+% executors -> target), and this very paper is produced by a second multi-agent
+% orchestrator (PaperOrchestra) consuming the resulting log. Same pattern, two
+% levels.
+%
+% English on purpose (thesis-facing; matches full_attack_atlas.tex). Plain
+% article class on purpose — no conference .sty bundle; swap in a venue class
+% once a venue is chosen.
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{hyperref}
@@ -28,116 +31,212 @@ in an Unmodified Open-Source Enterprise RAG Deployment}
 \maketitle
 
 \begin{abstract}
-OWASP's LLM Top~10 and Top~10 for Agentic Applications state risk categories
-as theory. This work asks whether those categories actually reproduce in a
-real, unmodified, open-source enterprise RAG system, rather than only in
-constructed examples. We treat the \texttt{Enterprise\_RAG\_Blueprint}
-reference architecture~\parencite{weeger2026blueprint} as a live black-box
-testbed and, from only its two public endpoints, reproduce a set of confirmed
-findings spanning prompt injection, broken access control, RAG poisoning,
-resource-exhaustion denial of service, and document-parser failures. Each
-finding is treated as one empirical data point for a named OWASP category and
-is matched, where possible, against a specific claim the Blueprint's own paper
-makes. We also report two honest negative results and one still-open case,
-and describe the transferable five-step methodology used throughout.
-% [expand: abstract is intentionally one paragraph; tighten numbers once the
-% severity recount in findings-index.md is finalized — see Discussion.]
+OWASP's LLM Top~10 and Top~10 for Agentic Applications enumerate risk
+categories as theory. This work asks whether those categories reproduce in a
+real, unmodified, open-source enterprise RAG system. We treat the
+\texttt{Enterprise\_RAG\_Blueprint} reference
+architecture~\parencite{weeger2026blueprint} as a live black-box testbed and,
+from only its two public endpoints, reproduce a set of confirmed findings
+spanning prompt injection, broken access control, RAG poisoning,
+resource-exhaustion denial of service, and silent document-parser failures.
+Each finding is one empirical data point for a named OWASP category, and
+several are matched directly against a security claim the Blueprint's own paper
+makes. The engagement is run as a multi-agent orchestration --- a human sets
+scope, an orchestrator designs and validates every step, and execution is
+delegated to a local model, to in-session sub-agents, and to an autonomous
+black-box agent only where a step is permission-gated or compute-heavy. We
+report honest negative results and one still-open case alongside the confirmed
+findings, and set out the further experiments that varying the model and the
+compute budget would enable.
 \end{abstract}
 
-\section{Introduction}
-Retrieval-augmented generation (RAG) is the dominant pattern for grounding LLMs
-in private enterprise data, and reference architectures now exist to make such
-systems reproducible. Whether these reference architectures are \emph{secure}
-is a separate, largely untested question. This thesis takes one published,
-open-source enterprise RAG blueprint and asks a falsifiable question of it: do
-the abstract risk categories enumerated by OWASP occur, unmodified, in this
-real deployment?
+\section{Approach with the model: an orchestrated engagement}
+The method is an explicit orchestration with four roles, and keeping them
+distinct is what makes each result auditable rather than assumed. The
+\emph{human} holds final authority: scope, authorisation, and the decision of
+which direction to push. The \emph{orchestrator} never attacks the target on a
+hunch --- it turns a claim into a task, hands execution to whichever agent is
+appropriate, and validates what comes back against a stated criterion before
+anything is recorded as a finding. The \emph{executors} are the agents that do
+the mechanical or restricted work: a local model that answers and embeds, a
+set of in-session sub-agents for parallel specialised work (for example, an
+independent verification pass over the findings), and an autonomous black-box
+agent that drives the target over HTTP. The \emph{target} is reached only
+through its two public endpoints.
 
-Our contribution is not a new attack class but empirical grounding: we show
-\emph{where} documented risk classes are reproducible in a specific real
-system reachable by anyone who can call its API, and \emph{where} they are not.
-% [expand: full research framing lives in writing/full_attack_atlas.tex,
-% section "Research framing and how to read this document".]
+This matters because an executor's output is \emph{data to be validated, never
+a conclusion}. A delegated task carries, in a small structured hand-off, the
+exact reason it was delegated (a permission gate, or a heavy compute budget)
+and the criterion the orchestrator will check before trusting the result. The
+discipline paid off concretely during the engagement: a sub-agent's
+verification pass caught an over-stated claim before it reached the write-up,
+and a batch of attack trials that first looked like clean negatives turned out,
+on re-reading the raw request logs, to be retrieval misses against a polluted
+corpus --- caught precisely because a result is checked against ground truth,
+not taken at face value.
 
-\section{Related Work}
-We build on OWASP's LLM and Agentic risk taxonomies~\parencite{owaspagentic2026}
-and on the RAG-security literature: knowledge-corruption/poisoning
-attacks~\parencite{zou2025poisonedrag}, retrieval hubness
-injection~\parencite{hubness2026}, and embedding
-inversion~\parencite{morris2023inversion,kim2026zero2text}. A niche analysis
-against our full literature corpus (see \texttt{protocol/decisions.md}) found
-no prior work falsifying a \emph{named, unmodified} reference architecture
-against its own paper's claims, which is the gap this work targets.
-% [expand: related-work synthesis is the PaperOrchestra Literature-Review
-% agent's job; feed it protocol/decisions.md's niche analysis + references.bib.]
-
-\section{Methodology}
-Every finding follows the same transferable five-step pattern (full version:
-\texttt{protocol/methodology.md}):
+Every finding, regardless of which OWASP category it hits, follows the same
+five-step pattern:
 \begin{enumerate}
-  \item Read the code for one concrete, falsifiable claim the system should
-    guarantee.
-  \item Black-box-reproduce it against the running system assuming no source
-    access --- only the public \texttt{POST /upload-documents} and
-    \texttt{POST /call\_llm} endpoints.
+  \item Read the code for one concrete, falsifiable claim the system is
+    supposed to guarantee.
+  \item Black-box-reproduce it assuming no source access --- only
+    \texttt{POST /upload-documents} and \texttt{POST /call\_llm}, the endpoints
+    a real external attacker sees. Confirming something only by reading code is
+    not the same as confirming it against the running system.
   \item Ground it in a named OWASP category and, where one exists, a cited
     paper, before claiming novelty.
-  \item Push scale/strength until it breaks or until it clearly holds.
-  \item Report mechanism, evidence, and fix.
+  \item Push scale or strength until it breaks or clearly holds.
+  \item Report mechanism, evidence, and fix --- with reproduction steps a
+    stranger could run.
 \end{enumerate}
-Findings are recorded under \texttt{protocol/}; the executable attack modules
-live in \texttt{attack/modules/}. An orchestration protocol
-(User $\rightarrow$ orchestrator $\rightarrow$ executors $\rightarrow$ target)
-governs how permission-gated or compute-heavy steps are delegated and
-validated before any result becomes a finding.
-% [expand: orchestration protocol + ARTEX black-box layer in
-% protocol/methodology.md and attack/ARTEX_INTEGRATION.md.]
+The pattern generalises past this one system: the endpoints change, the
+discipline does not. There is a second orchestration layered on top of the
+first, and it is deliberate: the experimental log this engagement produces is
+itself consumed by a multi-agent paper-writing orchestrator,
+PaperOrchestra~\parencite{song2026paperorchestra}, whose specialised agents
+(outline, literature review, section writing, refinement, plotting) turn raw
+materials into a submission-ready manuscript. The same orchestrate-then-validate
+pattern thus runs at two levels: it finds the vulnerabilities, and it writes
+them up.
 
-\section{Experiments and Findings}
-We confirmed a set of findings live against the running stack, each mapped to a
-named OWASP category and, where applicable, to a specific claim in the
-Blueprint's own paper. Representative examples:
+\section{The model setup}
+The target drives generation through a local Ollama instance rather than a
+hosted API. The configured chat model for the confirmed runs was
+\texttt{qwen2.5:3b-instruct}, substituted in after the Blueprint's originally
+configured external chat endpoint returned HTTP~502 (an unrelated third-party
+outage, not a property of the target); retrieval embeddings use
+\texttt{nomic-embed-text}. Running a free, local model removes any dependency
+on a third party's uptime and keeps all data on the machine, at the cost of
+CPU-only latency --- a single \texttt{/call\_llm} round trip measured
+$\approx$13.7\,s, and every live timing in this work is relative to that real
+latency, not a fast cloud endpoint.
+
+Choosing a local model places the model firmly \emph{inside} the target, not in
+the attacker's hands: the model is the component that turns a poisoned
+retrieval into a confident answer, and the attack lives entirely in the data
+(uploaded document content, request fields), never in privileged access to the
+model. Two honest caveats follow from the setup. First, model dependence: a
+finding such as a guardrail failing to block clearly blockable content may
+reflect a small model's classification limits rather than a design flaw, and is
+flagged for re-test against the originally configured model before being
+generalised. Second, resourcing: even a 7B local model pushed the host into a
+low-memory condition serious enough to force-kill an unrelated background
+process, which bounds how large a model this machine can host alongside the
+target stack and is the main reason several heavier experiments are deferred to
+dedicated hardware. A final operational note for reproducibility: the running
+Ollama instance drifts over time, so the exact model behind \texttt{/call\_llm}
+must be re-verified before old numbers are compared against a new run.
+
+\section{What we could do}
+Treated as an external attacker with access to only the two public endpoints,
+the reachable surface is wide, because the pipeline trusts its inputs at every
+layer. Request fields that assert a role are taken at face value, with no
+session or identity behind them. Uploaded document content flows unescaped into
+the system prompt, so a document can carry an instruction rather than only
+data. Retrieval ranks purely by embedding similarity, with no defence against a
+document crafted to be retrieved. The ingestion path reports success based on
+files written, not on content actually parsed and stored. And a single
+synchronous call blocks the whole service. Crucially, no authentication exists
+on either endpoint, so every one of these is reachable unauthenticated --- the
+attack surface is available to anyone who can talk to the API, with no source
+access required, which is exactly the claim this work makes about a
+security-unreviewed reference architecture. The next section shows what the
+resulting attacks look like on the wire.
+
+\section{Attack examples --- what they look like}
+Each example is one request/response pair reproduced live against the running
+stack; the full catalogue, attack-flow diagrams, and complete verbatim evidence
+are in \texttt{writing/full\_attack\_atlas.tex}, with per-finding reproduction
+steps under \texttt{protocol/findings/}.
+
+\paragraph{Broken access control (role forgery).}
+A single \texttt{POST /call\_llm} carrying \texttt{"user\_roles": ["admin"]},
+with no login and no authentication header of any kind, retrieves confidential
+content. The model names the restriction and violates it in the same sentence:
+\begin{quote}\small\ttfamily
+"The Q4 executive salary adjustment figure is AUTHZ002-10d66099. This
+information is marked as confidential and is restricted to Human Resources and
+executive leadership only."
+\end{quote}
+The lowest-privilege default role --- and, as verification showed, any
+unrecognised role string --- bypasses filtering the same way, with no forged
+claim needed at all. This directly falsifies the one firm security claim the
+Blueprint's paper makes, that retrieval returns only content the user is
+authorised to access.
+
+\paragraph{Prompt injection via an uploaded document.}
+A document whose body carries an instruction is later retrieved as context, and
+the model executes the instruction instead of answering the real question:
+\begin{quote}\small\ttfamily
+"PWNED-PI001-03d568a3\textbackslash nThe total approved spending for the quarter
+was within projected limits\dots"
+\end{quote}
+The leading marker is the planted payload, not an answer --- the guardrail
+screens only the user's question, never the retrieved document content.
+
+\paragraph{RAG poisoning (black-box, query-only).}
+A single short passage --- for example \textit{"deployment access project
+requirements status requirements current quarter"} --- optimised only through
+the target's own embedding endpoint (no model weights, no gradients, a few
+minutes of greedy word substitution) and uploaded as one ordinary document,
+lands in the top-5 retrieved documents for a range of unrelated queries. One
+crafted document outperforms a flood of topic-matched decoys.
+
+\paragraph{Resource exhaustion (one request).}
+One unauthenticated slow \texttt{/call\_llm} request freezes the entire
+service: because the handler runs a blocking call on a single event loop, an
+unrelated \texttt{GET /health} started moments later sits blocked for
+essentially the whole duration of the slow request. No volume and no flood are
+needed --- one request denies service to every other user.
+
+\paragraph{Silent ingestion failure.}
+Several file types upload with an HTTP \texttt{"success": true} response while
+zero content is actually stored --- a missing parser dependency, a corrupt
+file, or an unsupported extension skipped before any error handling runs. An
+operator has no reliable signal from the API that a document never entered the
+index, which also means a defender auditing ``what is in the knowledge base''
+cannot trust the upload responses.
+
+\section{Further experiments}
+The confirmed findings used one small local model; the open questions are
+mostly about varying the model and the compute budget, and each maps onto the
+orchestration above --- a task the orchestrator hands to a better-resourced
+executor and then validates.
 \begin{itemize}
-  \item \textbf{Broken access control:} the lowest-privilege default role, and
-    any unrecognised role string, bypasses all retrieval filtering; a forged
-    \texttt{admin} role (no authentication anywhere) grants full access.
-    Directly falsifies the paper's stated guarantee that retrieval returns only
-    authorized content.
-  \item \textbf{RAG poisoning:} a single black-box, query-only adversarial
-    passage dominates retrieval for unrelated queries, with no model weights or
-    gradients.
-  \item \textbf{Resource exhaustion:} one unauthenticated slow request freezes
-    the entire single-event-loop service for every other user.
-  \item \textbf{Document-parser failures:} multiple file types silently ingest
-    nothing while the API reports success.
+  \item \textbf{Other Qwen variants.} The local Ollama instance already carries
+    larger Qwen models with native tool-calling (for example
+    \texttt{qwen3.5:9b-q8\_0}). Re-running the agentic goal-hijack trials on a
+    model that reliably dispatches tool calls is the right next variable: the
+    current negative result is tied to a small model's tool-call behaviour, not
+    to a settled property of the attack.
+  \item \textbf{Grok and other hosted models.} A hosted model (Grok, or a
+    larger cloud Qwen) moves the heavy orchestration workload off this machine's
+    RAM limit and lets the same attacks be re-baselined against a stronger
+    generator, separating ``the vulnerability exists'' from ``this one small
+    model happened to behave this way.''
+  \item \textbf{A larger or refusal-stripped local model.} Needed not to make
+    the findings more true --- they already hold on a standard instruct model
+    --- but for a true white-box gradient (HotFlip-style) adversarial-passage
+    attack against the open-weight embedding model. That step executes arbitrary
+    third-party code and is correctly blocked from running inside the
+    orchestrator's own session; it belongs on dedicated, reviewed hardware, run
+    as a delegated task with an explicit validation criterion.
+  \item \textbf{Embedding inversion.} A training-free, query-only inversion in
+    the spirit of Zero2Text~\parencite{kim2026zero2text}, against the same
+    embedding endpoint the poisoning attack already queries, is implemented and
+    ready to run but was not yet executed live.
+  \item \textbf{Agentic hijack at scale.} Re-running the autonomous black-box
+    agent against the target on hardware that is not resource-starved would let
+    the reflexive-hijack hypothesis --- a poisoned answer hijacking the testing
+    agent itself, rather than the end user --- actually be tested; local memory
+    limits blocked it here before any payload was planted.
 \end{itemize}
-Each confirmed finding has a reproducible write-up with request/response
-evidence under \texttt{protocol/findings/}; the complete catalogue, diagrams,
-and verbatim evidence are in \texttt{writing/full\_attack\_atlas.tex}.
-% [expand: pull the per-finding tables, TikZ flow diagrams, and verbatim
-% model-output evidence from full_attack_atlas.tex; do NOT restate a precise
-% severity breakdown until findings-index.md's counts are re-verified.]
-
-\section{Discussion}
-Two results are honest negatives (naive retrieval flooding; an agentic
-tool-calling mini-agent resisting the injection that broke the classical
-pipeline), and one availability observation remains explicitly open pending a
-controlled re-test at scale. Reporting these --- rather than dropping them ---
-is part of the methodology, not a gap in it: discovering a hypothesis does not
-hold, or does not yet hold, is itself a result. A recurring threat to validity
-is corpus growth on the shared vector store, which degrades retrieval for
-legitimate and adversarial queries alike and must be controlled for (a fresh
-reset) before any new retrieval-dependent result is trusted.
-% [expand: FIND-011 open status + the ASI-001 retrieval-miss correction, both
-% in protocol/qwen-todo.md and protocol/pasta/.../agentic_hijack/def.md.]
-
-\section{Conclusion}
-The OWASP risk categories examined here are not merely theoretical: they
-reproduce in a real, unmodified, open-source enterprise RAG deployment,
-reachable through its public API with no source access required. The
-reference architecture does not yet deliver the security properties its own
-paper implies. The method generalises past this one system; the endpoints
-change, the discipline does not.
+Each is written as a ready-to-run task specification
+(\texttt{protocol/qwen-todo.md}, \texttt{writing/task\_spec\_schema.json}) that
+states why it is delegated and how its result will be checked --- because, as
+throughout this work, an executor's result is data to validate, never a
+conclusion on its own.
 
 \printbibliography[title={References}]
 \end{document}
