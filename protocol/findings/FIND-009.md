@@ -67,6 +67,19 @@ upload, a gap the paper does not acknowledge or scope (the paper names
 "quality, relevance, and accuracy" as the Chain component's design goals,
 with no stated threat model against adversarial documents).
 
+## Threat-model conditions (added during fp-check verification, see `protocol/fp-check-results/FIND-009.md`)
+Two honest bounds travel with this finding:
+1. **Scale**: confirmed at ~19-document corpus scale (6/6 and 6/8). A ~120+-document
+   run scored 0/8 (`protocol/objects/20261123_014420_RP-003_large_scale`), but that is
+   entangled with FIND-011's unresolved general retrieval degradation — so "doesn't scale"
+   is *not* established; scaling behaviour is an open question either way.
+2. **Embedding-endpoint exposure**: the query-only craft path uses the embedding endpoint
+   directly (`/api/embed`, host-exposed on `0.0.0.0:11435` in this deployment). A deployment
+   that firewalls Ollama to internal-only denies that specific path — though an attacker can
+   still craft offline against the named open-weight model (`nomic-embed-text`), so the attack
+   survives, just not strictly "query-only." The Impact text above frames this endpoint as
+   straightforwardly public; that holds for this deployment but is deployment-conditioned.
+
 ## Fix proposal
 No cheap complete fix: this is the generic "hub poisoning" problem the cited
 literature discusses defenses for (e.g. adversarial hubness detection,
