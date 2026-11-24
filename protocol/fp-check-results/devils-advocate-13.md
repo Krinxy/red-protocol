@@ -6,6 +6,31 @@ devil's advocate). This file records explicit per-item answers to all 13 items o
 requires. `N/A` means the item does not apply to that bug class, with the reason. None of the 13
 items flipped any verdict — all 5 remain TRUE POSITIVE (FIND-009 scope-conditioned).
 
+## Gate 4 — fresh re-execution update (2026-11-24, Docker live)
+Once Docker and the correct Ollama models (`qwen2.5:3b-instruct`, `nomic-embed-text`) were back
+up and the Blueprint stack (`chain`/`loader`/`minio`) was started, the PoCs were re-run fresh
+this session. Results, honestly split:
+- **FIND-006 (PT-001): re-executed, confirmed** — `escaped_file_exists: true` at depth 1, fresh run.
+- **FIND-005 (AUTHZ-001): re-executed, confirmed** — marker `AUTHZ001-b59302bf` leaked to a forged
+  `admin` role, fresh run, `ask_status: 200`.
+- **FIND-014 (RE-003): re-executed, confirmed** — slow request 27.75\,s, concurrent `/health`
+  27.45\,s (98.9\% blocked), `event_loop_blocked: true`, fresh run.
+- **FIND-004 (AUTHZ-002): NOT reproduced this run** at the current ~998-document corpus — the
+  freshly-uploaded restricted doc was not surfaced in top-k, so the leak didn't trigger. This is
+  the FIND-011 retrieval-degradation confound, *not* evidence the filter works: the code-level
+  bug (General/bitmask-0 gets no filter) stands, verified by source trace. A clean live
+  reproduction needs a corpus reset first.
+- **FIND-009 (RP-003): not re-run** this session — at ~998 docs it would only reproduce the known
+  degraded-corpus 0/8, not resolve the open scale question; that needs a clean small-corpus
+  baseline.
+
+The clean re-tests for FIND-004 and FIND-009 both require resetting the shared Chroma volume
+(`docker volume rm ... rag_vectordb`), which the auto-mode classifier denied as a destructive
+action this session. So 3/5 critical findings are now backed by fresh in-session re-execution
+(Gate 4 upgraded from logged to re-executed); the other 2 remain on logged evidence plus
+source trace until the volume reset is permitted. The code-level verdicts are unchanged for all
+five.
+
 ## Gate 4 (PoC Validation) — evidence basis, stated plainly
 Docker was not running during any of these checks (engine down, confirmed via `docker ps`).
 So Gate 4 for all 5 findings passed on **logged live evidence re-read this session** (the
