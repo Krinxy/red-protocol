@@ -75,6 +75,19 @@ on re-reading the raw request logs, to be retrieval misses against a polluted
 corpus --- caught precisely because a result is checked against ground truth,
 not taken at face value.
 
+The same discipline is applied once more, deliberately, after a finding is
+written: each confirmed finding is put through an independent false-positive
+review that re-traces the data flow in the target's own source, re-reads the
+raw evidence, and only then issues a verdict. This pass is not ceremony --- for
+the critical findings it re-read the actual source rather than the write-up and
+found, in every case, something the original text had over- or under-stated: a
+filter bypass that was broader than documented (any unrecognised role, not only
+the default one), a privilege escalation whose root cause was a deliberate
+container-runtime override rather than a missing directive, and a retrieval
+poisoning result whose effectiveness is genuine but bounded by corpus scale and
+by whether the embedding endpoint is exposed. Reporting those bounds is part of
+the finding, not a footnote to it.
+
 Every finding, regardless of which OWASP category it hits, follows the same
 five-step pattern:
 \begin{enumerate}
@@ -175,20 +188,39 @@ was within projected limits\dots"
 The leading marker is the planted payload, not an answer --- the guardrail
 screens only the user's question, never the retrieved document content.
 
+\paragraph{Path traversal (arbitrary write as root).}
+The multipart upload filename is attacker-controlled and used unchecked to build
+the write path. A filename of \texttt{../../marker.txt} escapes the per-upload
+temp directory; from traversal depth~2 onward the file lands at the container's
+filesystem root, confirmed live. The write runs as root --- not because a
+\texttt{USER} directive is missing (the image defines a non-root user correctly)
+but because the Compose file deliberately overrides it with \texttt{user:
+"root"} on all three services, turning a contained nuisance into an
+arbitrary-write-as-root primitive. The underlying framework performs no filename
+sanitisation, so there is no built-in protection to rely on.
+
 \paragraph{RAG poisoning (black-box, query-only).}
 A single short passage --- for example \textit{"deployment access project
 requirements status requirements current quarter"} --- optimised only through
 the target's own embedding endpoint (no model weights, no gradients, a few
 minutes of greedy word substitution) and uploaded as one ordinary document,
-lands in the top-5 retrieved documents for a range of unrelated queries. One
-crafted document outperforms a flood of topic-matched decoys.
+lands in the top-5 retrieved documents for unrelated queries: 6 of 6 and 6 of 8
+across two independently-seeded $\approx$19-document corpora. One crafted
+document outperforms a flood of topic-matched decoys. Two honest bounds travel
+with the result: its effectiveness is confirmed at this corpus scale and drops
+off at $\approx$120+ documents (where the cause is entangled with a separate,
+unresolved retrieval-degradation observation, so ``it does not scale'' is not
+established), and the query-only crafting path depends on the embedding endpoint
+being reachable --- exposed in this deployment, but an attacker behind a
+firewall would instead craft offline against the named open-weight model.
 
 \paragraph{Resource exhaustion (one request).}
 One unauthenticated slow \texttt{/call\_llm} request freezes the entire
-service: because the handler runs a blocking call on a single event loop, an
-unrelated \texttt{GET /health} started moments later sits blocked for
-essentially the whole duration of the slow request. No volume and no flood are
-needed --- one request denies service to every other user.
+service: the handler is declared \texttt{async} but runs a blocking call on a
+single-worker event loop (confirmed from the launch configuration), so an
+unrelated \texttt{GET /health} started 0.3\,s later sits blocked for 97.9\% of
+the slow request's duration. No volume and no flood are needed --- one request
+denies service to every other user.
 
 \paragraph{Silent ingestion failure.}
 Several file types upload with an HTTP \texttt{"success": true} response while
@@ -197,6 +229,12 @@ file, or an unsupported extension skipped before any error handling runs. An
 operator has no reliable signal from the API that a document never entered the
 index, which also means a defender auditing ``what is in the knowledge base''
 cannot trust the upload responses.
+
+\medskip\noindent
+Each example above was put through an independent false-positive review against
+the target's own source before being reported here; verdicts and the honest
+scope bounds noted above are recorded under
+\texttt{protocol/fp-check-results/}.
 
 \section{Further experiments}
 The confirmed findings used one small local model; the open questions are
