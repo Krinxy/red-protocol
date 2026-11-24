@@ -6,6 +6,20 @@ devil's advocate). This file records explicit per-item answers to all 13 items o
 requires. `N/A` means the item does not apply to that bug class, with the reason. None of the 13
 items flipped any verdict — all 5 remain TRUE POSITIVE (FIND-009 scope-conditioned).
 
+## Gate 4 (PoC Validation) — evidence basis, stated plainly
+Docker was not running during any of these checks (engine down, confirmed via `docker ps`).
+So Gate 4 for all 5 findings passed on **logged live evidence re-read this session** (the
+`protocol/objects/<run>/requests.jsonl` + `summary.json` from the original confirming runs,
+plus the executable attack-module source re-read to confirm the PoC does what the log shows) —
+**not on fresh re-execution this session**. This was pre-authorised for this verification pass:
+the task explicitly said to use static/code-level verification and note it when live
+re-verification isn't possible. It is a real limitation, recorded here rather than hidden: a
+fresh re-run (Docker up, correct models re-pulled per `protocol/session-state.md`'s drift note,
+corpus reset per `target/setup.md`) would upgrade Gate 4 from "logged evidence" to "re-executed
+this session". For FIND-009 specifically, a fresh re-run is also the only way to resolve its
+open scale question (the 0/8 at 120+ docs vs 6/8 at ~19 docs). Until then, the verdicts stand on
+the original runs' evidence, which was genuine when captured.
+
 Item legend (from `false-positive-patterns.md`):
 1 Trace full validation chain · 2 Map complete conditional-logic flow · 3 Identify defensive
 patterns · 4 Confirm exploitable data path · 5 Understand data-source context · 6 Analyze bounds
