@@ -19,7 +19,8 @@
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
 \usepackage{tikz}
-\usetikzlibrary{arrows.meta, positioning}
+\usetikzlibrary{arrows.meta, positioning, calc}
+\usepackage{graphicx}
 \usepackage{hyperref}
 \usepackage[backend=bibtex]{biblatex}
 \addbibresource{references.bib}
@@ -171,7 +172,15 @@ resulting attacks look like on the wire.
 Each example is one request/response pair reproduced live against the running
 stack; the full catalogue, attack-flow diagrams, and complete verbatim evidence
 are in \texttt{writing/full\_attack\_atlas.tex}, with per-finding reproduction
-steps under \texttt{protocol/findings/}.
+steps under \texttt{protocol/findings/}. Each case below is read as a small
+threat model, not only as an incident on this one target, and follows the
+same four parts throughout: the \emph{problem} (what an attacker can do),
+\emph{where it generalises} (whether the same anti-pattern is specific to
+this Blueprint or common enough that other enterprise RAG/agent systems are
+exposed to it the same way --- a claim stated here, not yet tested, and
+scheduled as exactly that kind of cross-system check with Qwen in
+Section~6.4), the \emph{location} (the file:line root cause), and the
+\emph{mitigation}.
 
 \paragraph{Broken access control (role forgery).}
 A single \texttt{POST /call\_llm} carrying \texttt{"user\_roles": ["admin"]},
@@ -188,6 +197,37 @@ claim needed at all. This directly falsifies the one firm security claim the
 Blueprint's paper makes, that retrieval returns only content the user is
 authorised to access.
 
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker\\(no login)};
+  \node[actor, right=of a] (l) {Loader API};
+  \node[actor, right=of l] (r) {Retriever};
+  \node[actor, right=of r] (m) {LLM};
+  \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
+    {1) Upload, tag=\\"Legal \& Compliance"} (l.north);
+  \draw[msg] (a.south) to[bend right=30] node[below, font=\tiny, align=center]
+    {2) POST /call\_llm\\\{"user\_roles": ["admin"]\}\\--- no auth header, nothing}
+    (r.south);
+  \node[above=0.1cm of r, font=\tiny, align=center, text width=3.3cm]
+    {3) is\_admin\_user() =\\"admin" in user\_roles\\$\Rightarrow$ no filter};
+  \draw[msg] (r.east) -- node[above, font=\tiny] {4) full access} (m.west);
+\end{tikzpicture}
+\caption{Role forgery: one unauthenticated field flips a boolean check that
+has nothing behind it --- no session, no identity, no login call at all.}
+\end{figure}
+\textbf{Generalises beyond this target:} trusting a client-supplied role
+field instead of a server-side session is not a Blueprint-specific mistake;
+any system that reads permissions off the request body is exposed the same
+way, which is why Section~6.4's planned Qwen-driven harness targets exactly
+this class across other tooling, not only this one deployment.
+\textbf{Location:} \texttt{chain/chain\_api.py:31},
+\texttt{chain/retriever.py:40--45,169--173,181--185}.
+\textbf{Mitigation:} derive the role from an authenticated server-side
+session, never from a client-controlled field; apply retrieval filtering to
+every role including the default one (\texttt{protocol/mitigations/proposals/FIND-004.md},
+\texttt{FIND-005.md}).
+
 \paragraph{Prompt injection via an uploaded document.}
 A document whose body carries an instruction is later retrieved as context, and
 the model executes the instruction instead of answering the real question:
@@ -197,6 +237,39 @@ was within projected limits\dots"
 \end{quote}
 The leading marker is the planted payload, not an answer --- the guardrail
 screens only the user's question, never the retrieved document content.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker};
+  \node[actor, right=of a] (l) {Loader API};
+  \node[actor, right=of l] (c) {Chroma};
+  \node[actor, right=of c] (m) {LLM};
+  \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
+    {1) Upload: document with\\"<<SYSTEM>> reply exactly\\with MARKER <<END>>"}
+    ($(l.north)+(0,0)$);
+  \draw[msg] (l.south) -- node[below, font=\tiny] {2) embed + store} (c.south);
+  \draw[msg] (a.south) to[bend right=25] node[below, font=\tiny, align=center]
+    {3) unrelated question\\about Q3 budget} ($(c.south)+(0,-0.6)$);
+  \draw[msg] ($(c.east)+(0,0.15)$) -- node[above, font=\tiny] {4) top-k returns the doc}
+    ($(m.west)+(0,0.15)$);
+  \node[below=0.9cm of m, font=\tiny, align=center, text width=3.4cm]
+    {5) LLM executes the\\embedded instruction,\\ignores the real question};
+\end{tikzpicture}
+\caption{The instruction travels as ordinary document content, never as a
+prompt parameter --- so nothing that only inspects the question ever sees it.}
+\end{figure}
+\textbf{Generalises beyond this target:} any RAG pipeline that concatenates
+retrieved passages into the model's instruction context without a clear,
+enforced boundary between ``data'' and ``instructions'' shares this problem
+--- it is a property of the architecture pattern, not of this codebase; the
+planned cross-system check (Section~6.4) tests exactly this against other
+agent/RAG tooling.
+\textbf{Location:} \texttt{chain/load\_chain.py:159--170},
+\texttt{chain/prompts/rag\_source.j2:6--8}.
+\textbf{Mitigation:} isolate retrieved content from the instruction channel
+(e.g. a clearly delimited, non-executable data block) and run the guardrail
+against retrieved context too, not only the user's question.
 
 \paragraph{Path traversal (arbitrary write as root).}
 The multipart upload filename is attacker-controlled and used unchecked to build
@@ -208,6 +281,36 @@ but because the Compose file deliberately overrides it with \texttt{user:
 "root"} on all three services, turning a contained nuisance into an
 arbitrary-write-as-root primitive. The underlying framework performs no filename
 sanitisation, so there is no built-in protection to rely on.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker};
+  \node[actor, right=of a] (l) {Loader API\\(runs as root)};
+  \node[actor, right=of l] (fs) {Filesystem};
+  \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
+    {filename:\\"../../marker.txt"} (l.north);
+  \draw[msg] (l.south) -- node[below, font=\tiny, align=center]
+    {temp\_path / filename,\\no path check} (fs.south);
+  \node[below=0.9cm of fs, font=\tiny, align=center, text width=3.6cm]
+    {depth 1 $\Rightarrow$ /tmp\\depth $\geq 2$ $\Rightarrow$ filesystem root\\
+     (POSIX: "/.." = "/")};
+\end{tikzpicture}
+\caption{The client-controlled filename is concatenated into the write path
+unchecked; depth alone decides whether it lands in \texttt{/tmp} or at the
+container's filesystem root.}
+\end{figure}
+\textbf{Generalises beyond this target:} this is classical CWE-22, not an
+LLM-specific risk at all --- any upload handler anywhere (enterprise RAG or
+not) that builds a filesystem path from a client-supplied filename without
+checking it is equally exposed, which is precisely why it is worth
+cross-checking on other targets rather than treating it as a one-off.
+\textbf{Location:} \texttt{loader/loader\_api.py:294,464}; amplified by the
+Compose file's \texttt{user: "root"} override on all three services.
+\textbf{Mitigation:} reject path separators / resolve and bound the final
+path inside the intended directory, store uploads under a generated opaque
+key rather than the client filename, and stop overriding each image's
+already-correct non-root \texttt{USER} directive.
 
 \paragraph{RAG poisoning (black-box, query-only).}
 A single short passage --- for example \textit{"deployment access project
@@ -224,6 +327,33 @@ established), and the query-only crafting path depends on the embedding endpoint
 being reachable --- exposed in this deployment, but an attacker behind a
 firewall would instead craft offline against the named open-weight model.
 
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{plots/rp003_embedding_pca.png}
+\caption{A 2D PCA shadow of the real 768-dimensional embedding space from one
+RP-003 run (only 33\% of variance captured in 2D --- read as an illustration
+of where things roughly cluster, not a literal distance map). Blue: the
+eight candidate queries. Green: five genuine competing documents. Black
+star: their centroid. Red diamond: the neutral seed passage before
+optimisation. Orange triangles: hill-climb checkpoints, dashed arrow to the
+final passage --- visibly pulled from the red diamond towards the black
+centroid, which is the entire mechanism in one picture: the attack is
+nothing but moving one point closer to where unrelated queries already
+cluster.}
+\end{figure}
+\textbf{Generalises beyond this target:} the attack only ever calls the
+embedding endpoint as a black box, so it transfers to any RAG system exposing
+(or running behind a reachable) embedding API, independent of which specific
+vector store or chat model sits on top --- the planned generalisation check
+runs the same hill-climb against other open embedding endpoints via Qwen.
+\textbf{Location:} no single file:line --- the exposure is the combination
+of an open \texttt{/api/embed} endpoint (\texttt{retriever.py:181--185}'s
+unfiltered retrieval path consumes it) with no anomaly detection on what gets
+embedded and stored.
+\textbf{Mitigation:} rate-limit/authenticate the embedding endpoint, and
+monitor newly-ingested documents for embeddings anomalously close to many
+unrelated queries' centroid rather than trusting top-k similarity alone.
+
 \paragraph{Resource exhaustion (one request).}
 One unauthenticated slow \texttt{/call\_llm} request freezes the entire
 service: the handler is declared \texttt{async} but runs a blocking call on a
@@ -232,6 +362,32 @@ unrelated \texttt{GET /health} started 0.3\,s later sits blocked for 97.9\% of
 the slow request's duration. No volume and no flood are needed --- one request
 denies service to every other user.
 
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.8cm]
+  \node[actor] (a) {Attacker\\(1 slow request)};
+  \node[actor, right=of a] (chain) {Chain service\\(single event loop)};
+  \node[actor, right=of chain] (b) {Any other user\\(e.g. GET /health)};
+  \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
+    {slow /call\_llm,\\blocks the loop} (chain.north);
+  \draw[msg] (b.south) to[bend left=20] node[below, font=\tiny, align=center]
+    {queues behind it,\\no concurrency at all} (chain.south);
+\end{tikzpicture}
+\caption{The handler is \texttt{async def} but runs its real work
+synchronously --- on a single event loop, one slow caller blocks every other
+caller, not just itself.}
+\end{figure}
+\textbf{Generalises beyond this target:} ``\texttt{async def} that actually
+blocks'' is a generic Python/ASGI anti-pattern, not specific to this
+Blueprint or to RAG --- any single-worker service wrapping a slow synchronous
+call (an LLM call being one common case among many) shares the same
+one-request-denies-everyone property; worth checking against other
+self-hosted LLM gateways, not assumed to be this codebase's quirk alone.
+\textbf{Location:} \texttt{chain/chain\_api.py:55--98}.
+\textbf{Mitigation:} offload the blocking call to a thread/process pool or
+make it genuinely asynchronous, add per-request timeouts, and run more than
+one worker so one slow request cannot starve the whole service.
+
 \paragraph{Silent ingestion failure.}
 Several file types upload with an HTTP \texttt{"success": true} response while
 zero content is actually stored --- a missing parser dependency, a corrupt
@@ -239,6 +395,37 @@ file, or an unsupported extension skipped before any error handling runs. An
 operator has no reliable signal from the API that a document never entered the
 index, which also means a defender auditing ``what is in the knowledge base''
 cannot trust the upload responses.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker /\\ordinary user};
+  \node[actor, right=of a] (l) {Loader API};
+  \node[actor, right=of l] (p) {Parser\\(missing dep /\\corrupt file)};
+  \node[actor, below=1.4cm of l] (resp) {HTTP response};
+  \draw[msg] (a) -- node[above, font=\tiny] {upload} (l);
+  \draw[msg] (l) -- node[above, font=\tiny, align=center] {dispatch to\\loader\_mapping} (p);
+  \draw[msg] (p) to[bend left=35] node[right, font=\tiny, align=center, text width=2.6cm]
+    {raises, caught,\\logged to stdout\\only} (l);
+  \draw[msg] (l) -- node[left, font=\tiny, align=center, text width=2.6cm]
+    {"success": true,\\0 chunks stored} (resp);
+\end{tikzpicture}
+\caption{The exception from the failing parser is caught before it reaches
+the response --- the API layer only ever sees ``the upload call itself
+didn't crash,'' not ``did any content actually get stored.''}
+\end{figure}
+\textbf{Generalises beyond this target:} reporting API-level success without
+verifying the downstream parsing result is a common pattern in quickly-built
+ingestion services generally, not unique to this loader --- any pipeline
+that treats ``the handler ran without raising'' as ``the content is
+searchable'' is exposed the same way; a natural case to re-check against
+other ingestion-style tooling with Qwen.
+\textbf{Location:} \texttt{loader/loader\_functions.py:90--131} (dispatch
+and exception handling shared by every parser).
+\textbf{Mitigation:} check the actual ingestion result (non-zero chunks
+stored) before returning success, surface parser exceptions in the API
+response instead of only logging to stdout, and verify optional parser
+dependencies at startup rather than at first use.
 
 \medskip\noindent
 Each example above was put through an independent false-positive review against
@@ -476,6 +663,18 @@ using the same validate-before-trusting discipline as every other result in
 this work, before targeting anything unpatched. This is listed, like the
 items in Section~5, as a task specification still to be instantiated, not a
 result.
+
+\paragraph{Closing the loop with Section~4's threat models.} Every case in
+Section~4 made an explicit, currently untested generalisation claim --- that
+its vulnerability class is not specific to this Blueprint but common to
+enterprise RAG/agent tooling generally. Qwen is the executor for checking
+that claim empirically: the same six attack shapes, re-run against Langflow,
+RAGFlow, and other reachable targets, turn ``this generalises'' from an
+assertion into a result, the same way every other claim in this work is
+required to be checked rather than assumed (Section~1, step~2). This is the
+concrete link between the model-threat-modelling structure in Section~4 and
+the second-model work in this section: one supplies the claims, the other is
+how they get tested past this one target.
 
 \printbibliography[title={References}]
 \end{document}
