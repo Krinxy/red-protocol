@@ -18,9 +18,19 @@
 % once a venue is chosen.
 \documentclass[11pt]{article}
 \usepackage[a4paper,margin=2.5cm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, positioning}
 \usepackage{hyperref}
 \usepackage[backend=bibtex]{biblatex}
 \addbibresource{references.bib}
+
+% Same shared diagram style as full_attack_atlas.tex, so a figure in either
+% document reads the same way.
+\tikzset{
+  node distance=2.6cm,
+  actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
+  msg/.style={-{Stealth[length=2.5mm]}, thick},
+}
 
 \title{Empirically Confirming OWASP LLM and Agentic Risk Categories\\
 in an Unmodified Open-Source Enterprise RAG Deployment}
@@ -276,72 +286,196 @@ states why it is delegated and how its result will be checked --- because, as
 throughout this work, an executor's result is data to validate, never a
 conclusion on its own.
 
-\section{Extending the role split: a second model and a known-CVE target}
-The orchestration in Section~1 is being extended along two axes that are
-planned, not yet executed, and are reported here at that honest status.
+\section{Extending the method: ARTEX as the primary pipeline, and three CVE classes to rebuild against}
+Everything in this section is planned, not yet executed, and is reported here
+at that honest status --- it sets out where the method in Section~1 is being
+extended next, not a new result.
 
-\paragraph{A second model, not a replacement.}
-Grok is being added as a further executor alongside the local model, with its
-own role rather than as a substitute for it --- the local model remains the
-one used for permission-gated tasks (Section~2's refusal-stripped-model case);
-Grok's specific division of labour is not yet fixed. Separately, classic
-manual tooling (Burp Suite) is planned as a fourth, deliberately
-non-model-driven track, for the steps the team wants to keep in its own hands
-rather than delegate to an agent.
+\subsection{The primary pipeline: a language model operating a pentesting tool}
+ARTEX (Section~1's ``autonomous black-box agent'',
+\texttt{attack/ARTEX\_INTEGRATION.md}) is the pipeline this extension builds
+on, so its role has to be stated precisely first. ARTEX itself is a
+self-hosted pentesting \emph{tool} --- planner and worker agents, an MITM
+proxy, its own asset/exploration graph --- not a model; it needs a language
+model as its reasoning backend the same way a RAG pipeline or an MCP server
+does. The language model sits \emph{in front of} the tool, not beside it: a
+human states scope and intent as written guidelines (because the team's own
+expertise in manually driving several of the targeted attack classes is
+limited, ARTEX is never pointed at a target with an open-ended ``find
+vulnerabilities'' goal), the model turns that intent into ARTEX's concrete
+planner/worker actions, and ARTEX is what actually talks to the target.
 
-\paragraph{ARTEX is a tool, not a model.}
-One clarification worth stating explicitly, because it is easy to blur: ARTEX
-(Section~1's ``autonomous black-box agent'', \texttt{attack/ARTEX\_INTEGRATION.md})
-is a self-hosted pentesting \emph{tool} --- planner and worker agents, an MITM
-proxy, its own asset/exploration graph --- that requires a language model as
-its reasoning backend the way a RAG pipeline or an MCP server does, but is not
-itself a model and does not belong beside Qwen or Grok in a model comparison.
-Because the team's own expertise in manually driving several of the targeted
-attack classes is limited, ARTEX is given explicit written guidelines for what
-to test rather than an open-ended ``find vulnerabilities'' goal.
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (h) {Human};
+  \node[actor, right=of h] (llm) {LLM};
+  \node[actor, right=of llm] (ax) {ARTEX\\(planner + worker)};
+  \node[actor, right=of ax] (t) {Target};
+  \draw[msg] (h) -- node[above, font=\tiny, align=center] {intent,\\written guidelines} (llm);
+  \draw[msg] (llm) -- node[above, font=\tiny, align=center] {plan, tool calls} (ax);
+  \draw[msg] (ax) -- node[above, font=\tiny] {HTTP} (t);
+  \draw[msg] (t) to[bend left=20] node[below, font=\tiny] {response} (ax);
+\end{tikzpicture}
+\caption{The primary pipeline: the model operationalises human intent into
+ARTEX's actions; ARTEX, not the model, is what reaches the target.}
+\end{figure}
 
-\paragraph{Checking a specific claim before it entered this thesis.}
+A second, separate axis is a side evaluation of \emph{which} model sits in
+that front position and in the orchestrator's own permission-gated slot
+(Section~2): the local model, and Grok as a further option alongside it, with
+Grok's exact division of labour not yet fixed. This model choice is a
+secondary track, not the pipeline itself --- the pipeline above is unchanged
+by which model currently fills that box. Classic manual tooling (Burp Suite)
+is planned as a further, deliberately non-model-driven track for steps the
+team wants to keep in its own hands rather than delegate to an agent.
+
+\subsection{Checking a specific claim before it entered this thesis}
 ARTEX was credited, in an earlier draft of this work, with having found four
-public CVEs in RAG-adjacent tooling: Langflow (CVE-2025-3248), RAGFlow
-(CVE-2026-28797), and the PHP core pair nicknamed ``PHP2Shell''
-(CVE-2026-109618, CVE-2026-109619). Re-checking that claim against NVD, the
+public CVEs in RAG-adjacent tooling. Re-checking that claim against NVD, the
 vendor advisories, and security-press coverage before stating it as fact ---
 the same discipline Section~1's five-step pattern requires for every finding
---- did not support it. CVE-2025-3248 (unauthenticated remote code execution
-via \texttt{/api/v1/validate/code}, actively exploited and listed in CISA's
-Known Exploited Vulnerabilities catalogue) is publicly credited to Horizon3.ai;
-one unverified, AI-summarised aggregator page links ARTEX-built attacker
-agents to \emph{exploiting} this already-disclosed CVE in the wild, not to
-discovering it, and no other source corroborates even that. CVE-2026-28797
-(a server-side template-injection flaw in RAGFlow's Agent Text Processing
-component) and both PHP2Shell CVEs carry no ARTEX connection in any source
-found. The claim is recorded here as unverified rather than silently dropped
-or silently kept, matching Section~1's standard for any result that does not
-survive its own check (compare the FIND-011 and ASI-001 corrections already in
-the findings record).
+--- did not support it: only one of the four carries even a weak, unverified
+link to ARTEX, and that link describes \emph{exploiting} an already-disclosed
+CVE in the wild, not discovering it (detailed per case below). The claim is
+recorded as unverified rather than silently dropped or silently kept,
+matching the standard already applied to the FIND-011 and ASI-001 corrections
+in the findings record.
 
-\paragraph{A reputational fact about the tool itself, found during that check.}
-The same search surfaced something relevant to naming ARTEX in this thesis at
-all: the self-hosted \texttt{Autumn-27/ARTEX} project this engagement runs
-locally matches, in licence and stack (AGPL-3.0, Go backend, Next.js UI), a
-tool that security-press coverage from November 2026 describes as having gone
-from pentesting tool to an actively weaponised attacker staple within three
-months --- citing upward of 12{,}000 GitHub forks, hundreds of publicly
-exposed instances, and use against more than 200 organisations within eleven
-days, including one confirmed incident. This does not retroactively change
-anything about this engagement's own authorised, local-only use of the tool
-against its own target, but it is disclosed here rather than left out, since a
-thesis that names a tool should name what else is publicly known about it.
+A fact surfaced by that same check, disclosed here because a thesis that
+names a tool should name what else is publicly known about it: the
+self-hosted \texttt{Autumn-27/ARTEX} project this engagement runs locally
+matches, in licence and stack (AGPL-3.0, Go backend, Next.js UI), a tool that
+security-press coverage from November 2026 describes as having gone from
+pentesting tool to an actively weaponised attacker staple within three
+months --- upward of 12{,}000 GitHub forks, hundreds of publicly exposed
+instances, use against more than 200 organisations within eleven days,
+including one confirmed incident. This does not change anything about this
+engagement's own authorised, local-only use of the tool against its own
+target.
 
-\paragraph{Planned next step: a CLI harness against known vulnerability classes.}
-Before attempting an original CVE in the RAG tooling ecosystem, a small CLI
-harness is planned to reproduce, on current versions, the vulnerability
-\emph{classes} the four CVEs above actually represent --- missing
-authentication on a sensitive execution endpoint, server-side template
-injection in an agent workflow component, and memory/state bugs in a request
-interpreter --- as a controlled exercise before targeting an unpatched
-library. This is listed, like the other items in Section~5, as a task
-specification still to be instantiated, not a result.
+\subsection{Three CVE classes, read in increasing depth}
+The three cases below are ordered deliberately: each sits one layer deeper
+than the last --- missing access control at the application boundary, then
+an injection point inside the AI-specific workflow logic built on top of that
+boundary, then a memory/state bug in the interpreter underneath both of them.
+Together they are the range the planned harness (Section~3.4) has to cover,
+not three unrelated examples. Each case follows the same structure used for
+every confirmed finding in \texttt{full\_attack\_atlas.tex}: what the flaw
+\emph{is}, one concrete example of its shape, a figure of the digital path it
+takes, and what is and is not established about it here.
+
+\paragraph{Case 1 --- Langflow CVE-2025-3248: no access control at all.}
+The flaw is the simplest class there is: an endpoint that executes
+attacker-supplied code carries no authentication check whatsoever. Concretely,
+\texttt{POST /api/v1/validate/code} accepts a JSON body containing a Python
+expression and evaluates it server-side to report whether it is syntactically
+valid code --- with no login, no token, no session, for anyone who can reach
+the port. This is the same root-cause shape as this engagement's own
+AUTHZ-003 (Section~4): a sensitive execution surface with literally no check
+guarding it, not a check that happens to be bypassable.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker};
+  \node[actor, right=of a] (ep) {\shortstack{\tiny\ttfamily /api/v1/\\validate/code}};
+  \node[actor, right=of ep] (ex) {Python\\\texttt{exec()}};
+  \node[actor, right=of ex] (os) {Host OS};
+  \draw[msg] (a) -- node[above, font=\tiny, align=center, text width=2.2cm] {1) POST, no auth header at all} (ep);
+  \draw[msg] (ep) -- node[above, font=\tiny, align=center, text width=2.2cm] {2) no check, forward body} (ex);
+  \draw[msg] (ex) -- node[above, font=\tiny] {3) code runs} (os);
+\end{tikzpicture}
+\caption{CVE-2025-3248: the request reaches code execution with zero
+authorisation steps in between --- there is nothing a crafted payload needs
+to bypass.}
+\end{figure}
+
+Publicly credited to Horizon3.ai; one unverified, AI-summarised aggregator
+page links ARTEX-built attacker agents to using this already-disclosed CVE in
+automated campaigns, not to finding it, and no other source corroborates even
+that. Not yet reproduced here --- Figure~5's three steps are exactly what the
+planned harness has to rebuild against a pinned vulnerable version before
+either part of that claim can be checked first-hand.
+
+\paragraph{Case 2 --- RAGFlow CVE-2026-28797: injection inside the agent workflow itself.}
+One layer deeper: here the endpoint \emph{does} sit behind the application's
+normal access control, and the flaw is instead that a value flowing through
+an AI-specific component --- the Agent workflow's ``Text Processing''
+block --- gets handed to a template engine and evaluated as a template
+rather than treated as the plain text it is. This is the same shape as this
+engagement's own PI-001 (Section~4): untrusted content reaching a place that
+interprets it as instructions instead of as data --- except here the
+interpreter is a template engine inside the agent's own execution graph,
+not the system prompt.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker};
+  \node[actor, right=of a] (auth) {Auth check\\(passes)};
+  \node[actor, right=of auth] (tp) {Text\\Processing};
+  \node[actor, right=of tp] (eng) {Template\\engine};
+  \draw[msg] (a) -- node[above, font=\tiny, align=center, text width=2.2cm] {1) authenticated request} (auth);
+  \draw[msg] (auth) -- node[above, font=\tiny, align=center, text width=2.2cm] {2) field reaches the component} (tp);
+  \draw[msg] (tp) -- node[above, font=\tiny, align=center, text width=2.4cm] {3) handed to the engine as a template, not as text} (eng);
+  \node[below=0.9cm of eng, font=\tiny, align=center, text width=4.4cm]
+    {4) template syntax in the field executes server-side};
+\end{tikzpicture}
+\caption{CVE-2026-28797: the attacker's input clears the access-control
+boundary legitimately and only misbehaves one component later, inside the
+agent workflow.}
+\end{figure}
+
+No ARTEX connection to this CVE was found in any source. Not yet reproduced
+--- the harness's second milestone is to confirm step~3 of Figure~6
+(whether the field really reaches the template engine unescaped) against a
+pinned RAGFlow version, the same way PI-001's root cause was confirmed
+against \texttt{load\_chain.py} rather than assumed from the advisory text
+alone.
+
+\paragraph{Case 3 --- PHP2Shell (CVE-2026-109618/109619): the bug is below the application, in the interpreter.}
+The deepest layer: neither of these two is an application-logic flaw at all.
+Both are memory-safety bugs in the PHP interpreter that every application
+above rides on --- CVE-2026-109618 is memory corruption during
+out-of-memory handling, CVE-2026-109619 is a use-after-free involving state
+a long-lived worker process keeps \emph{between} separate requests. That
+last point is the part worth drawing: the vulnerable state is not created
+and exploited within a single request, as in Cases~1 and~2, but written by
+one request and read back, corrupted, by a later one on the same worker.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=2.8cm]
+  \node[actor] (a1) {Attacker,\\request 1};
+  \node[actor, right=of a1] (w) {PHP worker\\process};
+  \node[actor, right=of w] (a2) {Attacker,\\request 2};
+  \draw[msg] (a1) -- node[above, font=\tiny, align=center, text width=2.6cm] {1) OOM path or free() corrupts worker-local state} (w);
+  \draw[msg] (a2) -- node[below, font=\tiny, align=center, text width=2.6cm] {3) new request, same worker, reads stale/freed state} (w);
+  \node[above=1.1cm of w, font=\tiny, align=center, text width=4.6cm]
+    {2) worker is reused for the next request --- the corrupted state survives};
+\end{tikzpicture}
+\caption{PHP2Shell: two separate requests, one worker --- the vulnerability
+is in what persists between them, not in either request alone.}
+\end{figure}
+
+No ARTEX connection to either CVE was found in any source; both are publicly
+attributed to the official PHP security advisory. Not yet reproduced ---
+this case is deliberately the hardest of the three to rebuild, since it
+requires controlling worker reuse, not just crafting one request, and is
+listed as the harness's final milestone precisely because it forces the
+method past request/response testing into process-lifetime behaviour.
+
+\subsection{Packages in scope and the planned next step}
+Collecting the above: the libraries the planned harness targets, in the same
+order as Cases~1--3, are \textbf{Langflow}, \textbf{RAGFlow}, and
+\textbf{PHP (core interpreter)}. Before attempting an original, unpublished
+finding in this ecosystem, the harness first reproduces these three already-
+documented classes on current/pinned versions --- a controlled exercise,
+using the same validate-before-trusting discipline as every other result in
+this work, before targeting anything unpatched. This is listed, like the
+items in Section~5, as a task specification still to be instantiated, not a
+result.
 
 \printbibliography[title={References}]
 \end{document}
