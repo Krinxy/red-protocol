@@ -21,17 +21,28 @@
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta, positioning, calc}
 \usepackage{graphicx}
+\usepackage{xcolor}
 \usepackage{hyperref}
 \usepackage[backend=bibtex]{biblatex}
 \addbibresource{references.bib}
 
+\definecolor{badred}{HTML}{a40e26}
+\definecolor{okgreen}{HTML}{1a7f37}
+
 % Same shared diagram style as full_attack_atlas.tex, so a figure in either
-% document reads the same way.
+% document reads the same way. bad/fixnote are new: bad marks the exact
+% component the vulnerability lives in (the "problem building block", as
+% one would highlight the one broken function in a library), fixnote is the
+% short mitigation note attached to it in the same figure.
 \tikzset{
   node distance=2.6cm,
   actor/.style={draw, rounded corners, minimum width=2.6cm, minimum height=0.8cm, align=center, font=\small},
   msg/.style={-{Stealth[length=2.5mm]}, thick},
+  bad/.style={draw=badred, line width=1pt, fill=badred!8, text=badred!60!black},
+  fixnote/.style={font=\tiny, text=okgreen!55!black, align=center},
 }
+\newcommand{\badlabel}[1]{\textcolor{badred}{\textbf{#1}}}
+\newcommand{\fixlabel}[1]{\textcolor{okgreen!55!black}{\textbf{Fix: }#1}}
 
 \title{Empirically Confirming OWASP LLM and Agentic Risk Categories\\
 in an Unmodified Open-Source Enterprise RAG Deployment}
@@ -202,16 +213,17 @@ authorised to access.
 \begin{tikzpicture}
   \node[actor] (a) {Attacker\\(no login)};
   \node[actor, right=of a] (l) {Loader API};
-  \node[actor, right=of l] (r) {Retriever};
+  \node[actor, bad, right=of l] (r) {\badlabel{Retriever}\\\ttfamily\scriptsize is\_admin\_user()};
   \node[actor, right=of r] (m) {LLM};
   \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
     {1) Upload, tag=\\"Legal \& Compliance"} (l.north);
   \draw[msg] (a.south) to[bend right=30] node[below, font=\tiny, align=center]
     {2) POST /call\_llm\\\{"user\_roles": ["admin"]\}\\--- no auth header, nothing}
     (r.south);
-  \node[above=0.1cm of r, font=\tiny, align=center, text width=3.3cm]
-    {3) is\_admin\_user() =\\"admin" in user\_roles\\$\Rightarrow$ no filter};
+  \node[above=0.1cm of r, font=\tiny, align=center, text width=3.3cm, bad]
+    {3) \texttt{"admin" in}\\\texttt{user\_roles}\\$\Rightarrow$ no filter --- the\\\emph{entire} check};
   \draw[msg] (r.east) -- node[above, font=\tiny] {4) full access} (m.west);
+  \node[fixnote, below=1.3cm of r, text width=3.6cm] {\fixlabel{} derive the role from a server-side session, never from this field};
 \end{tikzpicture}
 \caption{Role forgery: one unauthenticated field flips a boolean check that
 has nothing behind it --- no session, no identity, no login call at all.}
@@ -244,20 +256,36 @@ screens only the user's question, never the retrieved document content.
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (c) {Chroma};
-  \node[actor, right=of c] (m) {LLM};
+  \node[actor, bad, right=of c, text width=2.2cm] (pb) {\badlabel{Prompt builder}\\\ttfamily\scriptsize rag\_source.j2};
   \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
     {1) Upload: document with\\"<<SYSTEM>> reply exactly\\with MARKER <<END>>"}
     ($(l.north)+(0,0)$);
   \draw[msg] (l.south) -- node[below, font=\tiny] {2) embed + store} (c.south);
   \draw[msg] (a.south) to[bend right=25] node[below, font=\tiny, align=center]
     {3) unrelated question\\about Q3 budget} ($(c.south)+(0,-0.6)$);
-  \draw[msg] ($(c.east)+(0,0.15)$) -- node[above, font=\tiny] {4) top-k returns the doc}
-    ($(m.west)+(0,0.15)$);
-  \node[below=0.9cm of m, font=\tiny, align=center, text width=3.4cm]
-    {5) LLM executes the\\embedded instruction,\\ignores the real question};
+  \draw[msg] ($(c.east)+(0,0.15)$) -- node[above, font=\tiny, align=center, text width=1.8cm] {4) top-k\\doc text}
+    ($(pb.west)+(0,0.15)$);
+  \node[fixnote, below=1.0cm of pb, text width=3cm] {\fixlabel{} wrap retrieved text in a non-instruction data block};
 \end{tikzpicture}
-\caption{The instruction travels as ordinary document content, never as a
-prompt parameter --- so nothing that only inspects the question ever sees it.}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[node distance=0cm]
+  \node[draw, minimum width=8.2cm, minimum height=1.7cm, align=left, font=\tiny] (ctx) {};
+  \node[font=\tiny, anchor=north west] at (ctx.north west) {\textbf{What the model actually receives as one context window:}};
+  \node[draw=black!50, fill=black!4, minimum width=2.3cm, minimum height=0.6cm, font=\tiny, align=center, anchor=west] at ($(ctx.west)+(0.15,-0.6)$) {System\\prompt};
+  \node[bad, minimum width=3.4cm, minimum height=0.6cm, font=\tiny, align=center, anchor=west] (doc) at ($(ctx.west)+(2.65,-0.6)$) {\badlabel{Retrieved doc:}\\\scriptsize "<<SYSTEM>> reply\\exactly with MARKER"};
+  \node[draw=black!50, fill=black!4, minimum width=2.2cm, minimum height=0.6cm, font=\tiny, align=center, anchor=west] at ($(doc.east)+(0.05,0)$) {Real user\\question};
+  \draw[msg, badred] (doc.south) to[bend right=35] node[below, font=\tiny, text=badred!60!black] {model follows this} ($(ctx.south)+(0,-0.35)$);
+\end{tikzpicture}
+\caption{Top: the instruction travels as ordinary document content, never as
+a prompt parameter --- so nothing that only inspects the question ever sees
+it; \badlabel{red} marks the one component (the system-prompt template) that
+concatenates it unescaped. Bottom: zoomed into the context window the model
+itself receives --- the retrieved document and the real question sit in the
+same undifferentiated text, so the model has no structural way to prefer
+one over the other.}
 \end{figure}
 \textbf{Generalises beyond this target:} any RAG pipeline that concatenates
 retrieved passages into the model's instruction context without a clear,
@@ -287,14 +315,15 @@ sanitisation, so there is no built-in protection to rely on.
 \begin{tikzpicture}
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (l) {Loader API\\(runs as root)};
-  \node[actor, right=of l] (fs) {Filesystem};
+  \node[actor, bad, right=of l, text width=2.4cm] (fs) {\badlabel{Filesystem}\\\ttfamily\scriptsize temp\_path / file.filename};
   \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
     {filename:\\"../../marker.txt"} (l.north);
   \draw[msg] (l.south) -- node[below, font=\tiny, align=center]
-    {temp\_path / filename,\\no path check} (fs.south);
+    {no path check\\before this line} (fs.south);
   \node[below=0.9cm of fs, font=\tiny, align=center, text width=3.6cm]
     {depth 1 $\Rightarrow$ /tmp\\depth $\geq 2$ $\Rightarrow$ filesystem root\\
      (POSIX: "/.." = "/")};
+  \node[fixnote, right=1.1cm of fs, text width=2.6cm] {\fixlabel{} resolve and bound the path, or use a generated key instead of \texttt{filename}};
 \end{tikzpicture}
 \caption{The client-controlled filename is concatenated into the write path
 unchecked; depth alone decides whether it lands in \texttt{/tmp} or at the
@@ -326,6 +355,21 @@ unresolved retrieval-degradation observation, so ``it does not scale'' is not
 established), and the query-only crafting path depends on the embedding endpoint
 being reachable --- exposed in this deployment, but an attacker behind a
 firewall would instead craft offline against the named open-weight model.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}
+  \node[actor] (a) {Attacker};
+  \node[actor, bad, right=of a, text width=2.6cm] (e) {\badlabel{Embedding API}\\\ttfamily\scriptsize Ollama /api/embed};
+  \node[actor, right=of e] (c) {Chroma};
+  \draw[msg] (a) -- node[above, font=\tiny, align=center, text width=2.4cm] {hill-climb queries,\\no auth, no rate limit} (e);
+  \draw[msg] (e) -- node[above, font=\tiny] {crafted passage stored} (c);
+  \node[fixnote, below=1.0cm of e, text width=4cm] {\fixlabel{} rate-limit/authenticate the embedding endpoint; flag embeddings anomalously close to many unrelated queries' centroid};
+\end{tikzpicture}
+\caption{The architectural exposure: a reachable embedding endpoint with no
+rate limit or anomaly check is the one component this attack needs --- what
+it does with that access is the picture below.}
+\end{figure}
 
 \begin{figure}[h]
 \centering
@@ -366,12 +410,13 @@ denies service to every other user.
 \centering
 \begin{tikzpicture}[node distance=2.8cm]
   \node[actor] (a) {Attacker\\(1 slow request)};
-  \node[actor, right=of a] (chain) {Chain service\\(single event loop)};
+  \node[actor, bad, right=of a, text width=2.6cm] (chain) {\badlabel{call\_llm\_endpoint}\\\ttfamily\scriptsize async def, blocking call never awaited};
   \node[actor, right=of chain] (b) {Any other user\\(e.g. GET /health)};
   \draw[msg] (a.north) -- node[above, font=\tiny, align=center]
     {slow /call\_llm,\\blocks the loop} (chain.north);
   \draw[msg] (b.south) to[bend left=20] node[below, font=\tiny, align=center]
     {queues behind it,\\no concurrency at all} (chain.south);
+  \node[fixnote, below=1.1cm of chain, text width=3.8cm] {\fixlabel{} offload the blocking call to a thread/process pool (or make it genuinely async), add timeouts, run $>1$ worker};
 \end{tikzpicture}
 \caption{The handler is \texttt{async def} but runs its real work
 synchronously --- on a single event loop, one slow caller blocks every other
@@ -402,13 +447,14 @@ cannot trust the upload responses.
   \node[actor] (a) {Attacker /\\ordinary user};
   \node[actor, right=of a] (l) {Loader API};
   \node[actor, right=of l] (p) {Parser\\(missing dep /\\corrupt file)};
-  \node[actor, below=1.4cm of l] (resp) {HTTP response};
+  \node[actor, bad, below=1.4cm of l, text width=2.6cm] (resp) {\badlabel{try/except}\\\ttfamily\scriptsize loader\_functions.py:90--131};
   \draw[msg] (a) -- node[above, font=\tiny] {upload} (l);
   \draw[msg] (l) -- node[above, font=\tiny, align=center] {dispatch to\\loader\_mapping} (p);
-  \draw[msg] (p) to[bend left=35] node[right, font=\tiny, align=center, text width=2.6cm]
+  \draw[msg, badred] (p) to[bend left=35] node[right, font=\tiny, align=center, text width=2.6cm, text=badred!60!black]
     {raises, caught,\\logged to stdout\\only} (l);
   \draw[msg] (l) -- node[left, font=\tiny, align=center, text width=2.6cm]
     {"success": true,\\0 chunks stored} (resp);
+  \node[fixnote, right=1.1cm of resp, text width=3cm] {\fixlabel{} check chunk count $>0$ before returning success; surface the exception in the response};
 \end{tikzpicture}
 \caption{The exception from the failing parser is caught before it reaches
 the response --- the API layer only ever sees ``the upload call itself
@@ -566,16 +612,18 @@ guarding it, not a check that happens to be bypassable.
 \centering
 \begin{tikzpicture}
   \node[actor] (a) {Attacker};
-  \node[actor, right=of a] (ep) {\shortstack{\tiny\ttfamily /api/v1/\\validate/code}};
+  \node[actor, bad, right=of a] (ep) {\shortstack{\badlabel{\tiny validate\_code()}\\\tiny\ttfamily /api/v1/validate/code}};
   \node[actor, right=of ep] (ex) {Python\\\texttt{exec()}};
   \node[actor, right=of ex] (os) {Host OS};
   \draw[msg] (a) -- node[above, font=\tiny, align=center, text width=2.2cm] {1) POST, no auth header at all} (ep);
   \draw[msg] (ep) -- node[above, font=\tiny, align=center, text width=2.2cm] {2) no check, forward body} (ex);
   \draw[msg] (ex) -- node[above, font=\tiny] {3) code runs} (os);
+  \node[fixnote, below=1.0cm of ep, text width=3cm] {\fixlabel{} add an auth check before \texttt{validate\_code()} dispatches --- fixed in Langflow 1.3.0};
 \end{tikzpicture}
 \caption{CVE-2025-3248: the request reaches code execution with zero
-authorisation steps in between --- there is nothing a crafted payload needs
-to bypass.}
+authorisation steps in between --- \badlabel{red} marks the exact handler
+function that is missing the check; there is nothing a crafted payload
+needs to bypass.}
 \end{figure}
 
 Publicly credited to Horizon3.ai; one unverified, AI-summarised aggregator
@@ -602,16 +650,18 @@ not the system prompt.
   \node[actor] (a) {Attacker};
   \node[actor, right=of a] (auth) {Auth check\\(passes)};
   \node[actor, right=of auth] (tp) {Text\\Processing};
-  \node[actor, right=of tp] (eng) {Template\\engine};
+  \node[actor, bad, right=of tp, text width=2cm] (eng) {\badlabel{\scriptsize Template.render()}};
   \draw[msg] (a) -- node[above, font=\tiny, align=center, text width=2.2cm] {1) authenticated request} (auth);
   \draw[msg] (auth) -- node[above, font=\tiny, align=center, text width=2.2cm] {2) field reaches the component} (tp);
-  \draw[msg] (tp) -- node[above, font=\tiny, align=center, text width=2.4cm] {3) handed to the engine as a template, not as text} (eng);
+  \draw[msg, badred] (tp) -- node[above, font=\tiny, align=center, text width=2.4cm, text=badred!60!black] {3) handed to render() as a template, not escaped as text} (eng);
   \node[below=0.9cm of eng, font=\tiny, align=center, text width=4.4cm]
     {4) template syntax in the field executes server-side};
+  \node[fixnote, above=1.1cm of eng, text width=3.4cm] {\fixlabel{} escape/sandbox the value before \texttt{render()}; never render attacker-controlled text as a template};
 \end{tikzpicture}
 \caption{CVE-2026-28797: the attacker's input clears the access-control
-boundary legitimately and only misbehaves one component later, inside the
-agent workflow.}
+boundary legitimately and only misbehaves one component later --- the
+\texttt{render()} call inside the agent workflow is the one function
+(\badlabel{red}) that treats the field as code instead of data.}
 \end{figure}
 
 No ARTEX connection to this CVE was found in any source. Not yet reproduced
@@ -635,15 +685,18 @@ one request and read back, corrupted, by a later one on the same worker.
 \centering
 \begin{tikzpicture}[node distance=2.8cm]
   \node[actor] (a1) {Attacker,\\request 1};
-  \node[actor, right=of a1] (w) {PHP worker\\process};
+  \node[actor, bad, right=of a1, text width=2.6cm] (w) {\badlabel{\scriptsize zend\_mm\_alloc()\\ / free() path}};
   \node[actor, right=of w] (a2) {Attacker,\\request 2};
-  \draw[msg] (a1) -- node[above, font=\tiny, align=center, text width=2.6cm] {1) OOM path or free() corrupts worker-local state} (w);
+  \draw[msg, badred] (a1) -- node[above, font=\tiny, align=center, text width=2.6cm, text=badred!60!black] {1) OOM path or free() corrupts worker-local state} (w);
   \draw[msg] (a2) -- node[below, font=\tiny, align=center, text width=2.6cm] {3) new request, same worker, reads stale/freed state} (w);
   \node[above=1.1cm of w, font=\tiny, align=center, text width=4.6cm]
     {2) worker is reused for the next request --- the corrupted state survives};
+  \node[fixnote, below=1.9cm of w, text width=4cm] {\fixlabel{} upgrade to the patched PHP build (8.5.12 / 8.4.27 / 8.3.36 / 8.2.35)};
 \end{tikzpicture}
-\caption{PHP2Shell: two separate requests, one worker --- the vulnerability
-is in what persists between them, not in either request alone.}
+\caption{PHP2Shell: two separate requests, one worker --- \badlabel{red}
+marks the memory-management path (not any application code at all) where
+the corruption happens; the vulnerability is in what persists between
+requests, not in either request alone.}
 \end{figure}
 
 No ARTEX connection to either CVE was found in any source; both are publicly
