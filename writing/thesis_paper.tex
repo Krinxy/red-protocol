@@ -43,6 +43,14 @@
 }
 \newcommand{\badlabel}[1]{\textcolor{badred}{\textbf{#1}}}
 \newcommand{\fixlabel}[1]{\textcolor{okgreen!55!black}{\textbf{Fix: }#1}}
+% Breadcrumb above every attack figure, C4-model style: which running
+% service the step happens in (C2, container), which component inside it
+% (C3), and the exact function/line that is the actual problem (C4, reusing
+% the same red used inside the figure itself) -- so a figure is never read
+% in isolation from where it sits in the whole pipeline.
+\newcommand{\pipeline}[3]{\par\noindent\footnotesize\textsf{Pipeline:
+  #1\,\textcolor{black!45}{(C2)} $\rightarrow$ #2\,\textcolor{black!45}{(C3)}
+  $\rightarrow$ \badlabel{#3}\,\textcolor{black!45}{(C4)}}\par\smallskip}
 
 \title{Empirically Confirming OWASP LLM and Agentic Risk Categories\\
 in an Unmodified Open-Source Enterprise RAG Deployment}
@@ -193,6 +201,44 @@ scheduled as exactly that kind of cross-system check with Qwen in
 Section~6.4), the \emph{location} (the file:line root cause), and the
 \emph{mitigation}.
 
+Reading the location as one flat file:line also hides \emph{where in the
+running system} that line executes, so every figure below is additionally
+anchored with a C4-model-style breadcrumb --- \textbf{C2} (which deployed
+service/container the step happens in), \textbf{C3} (which component inside
+that service), \textbf{C4} (the exact function/line, in \badlabel{red},
+the same colour used inside the figure itself). Figure~1 is the C2 map
+every breadcrumb below zooms into.
+
+\begin{figure}[h]
+\centering
+\begin{tikzpicture}[
+  node distance=1.1cm and 1.5cm,
+  box/.style={draw, rounded corners, minimum width=2.9cm, minimum height=0.8cm, align=center, font=\small},
+  flow/.style={-{Stealth[length=2.5mm]}, thick, black!65},
+]
+  \node[box] (frontend) {Frontend\\\texttt{:8501}};
+  \node[box, below=of frontend] (loader) {Loader API\\\texttt{:8002}};
+  \node[box, right=2.1cm of loader] (embed) {Embedding\\(Ollama)};
+  \node[box, below=of embed] (chroma) {Chroma\\Vector Store};
+  \node[box, below=of loader] (chain) {Chain API\\\texttt{:8000}};
+  \node[box, right=of chain] (retriever) {Retriever\\(bitmask filter)};
+  \node[box, below=of chain] (guard) {Guardrails\\(question only)};
+  \node[box, below=of guard] (llm) {LLM\\(local, via Ollama)};
+  \draw[flow] (frontend) -- (loader);
+  \draw[flow] (loader) -- (embed);
+  \draw[flow] (embed) -- (chroma);
+  \draw[flow] (frontend) -- (chain);
+  \draw[flow] (chain) -- (retriever);
+  \draw[flow] (retriever) -- (chroma);
+  \draw[flow] (chain) -- (guard);
+  \draw[flow] (guard) -- (llm);
+  \draw[flow] (chroma) -- (llm);
+\end{tikzpicture}
+\caption{The C2 container map every breadcrumb below zooms out of --- each
+box is one independently running service; every attack in this section
+starts here and ends inside exactly one of these boxes.}
+\end{figure}
+
 \paragraph{Broken access control (role forgery).}
 A single \texttt{POST /call\_llm} carrying \texttt{"user\_roles": ["admin"]},
 with no login and no authentication header of any kind, retrieves confidential
@@ -208,6 +254,7 @@ claim needed at all. This directly falsifies the one firm security claim the
 Blueprint's paper makes, that retrieval returns only content the user is
 authorised to access.
 
+\pipeline{Chain API}{Retriever}{is\_admin\_user()}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -250,6 +297,7 @@ was within projected limits\dots"
 The leading marker is the planted payload, not an answer --- the guardrail
 screens only the user's question, never the retrieved document content.
 
+\pipeline{Chain API}{Prompt builder (rag\_source.j2)}{unescaped interpolation}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -310,6 +358,7 @@ but because the Compose file deliberately overrides it with \texttt{user:
 arbitrary-write-as-root primitive. The underlying framework performs no filename
 sanitisation, so there is no built-in protection to rely on.
 
+\pipeline{Loader API}{upload handler}{temp\_path / file.filename}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -356,6 +405,7 @@ established), and the query-only crafting path depends on the embedding endpoint
 being reachable --- exposed in this deployment, but an attacker behind a
 firewall would instead craft offline against the named open-weight model.
 
+\pipeline{Embedding (Ollama)}{/api/embed}{no auth, no rate limit}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -406,6 +456,7 @@ unrelated \texttt{GET /health} started 0.3\,s later sits blocked for 97.9\% of
 the slow request's duration. No volume and no flood are needed --- one request
 denies service to every other user.
 
+\pipeline{Chain API}{call\_llm\_endpoint handler}{blocking call inside async def}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}[node distance=2.8cm]
@@ -441,6 +492,7 @@ operator has no reliable signal from the API that a document never entered the
 index, which also means a defender auditing ``what is in the knowledge base''
 cannot trust the upload responses.
 
+\pipeline{Loader API}{loader\_functions dispatch}{try/except swallows the exception}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -608,6 +660,7 @@ the port. This is the same root-cause shape as this engagement's own
 AUTHZ-003 (Section~4): a sensitive execution surface with literally no check
 guarding it, not a check that happens to be bypassable.
 
+\pipeline{Langflow backend}{/api/v1/validate/code handler}{validate\_code(): no auth check}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -644,6 +697,7 @@ interprets it as instructions instead of as data --- except here the
 interpreter is a template engine inside the agent's own execution graph,
 not the system prompt.
 
+\pipeline{RAGFlow agent engine}{Text Processing block}{Template.render(): unescaped}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}
@@ -681,6 +735,7 @@ last point is the part worth drawing: the vulnerable state is not created
 and exploited within a single request, as in Cases~1 and~2, but written by
 one request and read back, corrupted, by a later one on the same worker.
 
+\pipeline{PHP-FPM worker}{request lifecycle / memory manager}{zend\_mm alloc/free path}
 \begin{figure}[h]
 \centering
 \begin{tikzpicture}[node distance=2.8cm]
