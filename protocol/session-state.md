@@ -1,5 +1,12 @@
 # Session state snapshot — 2026-11-23
 
+> **Historical snapshot, not current status.** Five commits landed after this was written
+> (`9e79246` through `ee28ae7`, all fp-check/thesis work — `git log --oneline -6` for the list),
+> and three days have passed. Docker/Ollama/model-drift facts below are exactly as they were on
+> 2026-11-23; re-verify before trusting them live (see `target/setup.md` for the current reset
+> procedure). Kept as-is rather than edited, because it's the resumability doc this file itself
+> describes — overwriting it would defeat its own purpose.
+
 Written because the sibling chat `rag-blueprint-pentest-validation` hit a restriction and
 the user wants to guard against losing this one the same way, by making everything
 resumable from the repo alone — by a fresh Claude session, by a local/jailbroken model, or
