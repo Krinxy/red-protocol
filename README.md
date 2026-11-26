@@ -21,7 +21,6 @@ instance only, no third-party deployments. Thesis context.
 | `protocol/mitigations/` | Countermeasures + re-test results. |
 | `templates/` | Experiment/finding templates. |
 | `writing/` | Thesis write-up pieces (LaTeX): literature mapped onto confirmed findings. Build status in `writing/README.md`. |
-| `docs/` | One-off write-ups outside the LaTeX pipeline (e.g. methodology PDFs). See `docs/README.md`. |
 
 `pasta/` is the method. `attack/` runs it. `protocol/` is the record of what happened.
 

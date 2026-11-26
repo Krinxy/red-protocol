@@ -276,5 +276,72 @@ states why it is delegated and how its result will be checked --- because, as
 throughout this work, an executor's result is data to validate, never a
 conclusion on its own.
 
+\section{Extending the role split: a second model and a known-CVE target}
+The orchestration in Section~1 is being extended along two axes that are
+planned, not yet executed, and are reported here at that honest status.
+
+\paragraph{A second model, not a replacement.}
+Grok is being added as a further executor alongside the local model, with its
+own role rather than as a substitute for it --- the local model remains the
+one used for permission-gated tasks (Section~2's refusal-stripped-model case);
+Grok's specific division of labour is not yet fixed. Separately, classic
+manual tooling (Burp Suite) is planned as a fourth, deliberately
+non-model-driven track, for the steps the team wants to keep in its own hands
+rather than delegate to an agent.
+
+\paragraph{ARTEX is a tool, not a model.}
+One clarification worth stating explicitly, because it is easy to blur: ARTEX
+(Section~1's ``autonomous black-box agent'', \texttt{attack/ARTEX\_INTEGRATION.md})
+is a self-hosted pentesting \emph{tool} --- planner and worker agents, an MITM
+proxy, its own asset/exploration graph --- that requires a language model as
+its reasoning backend the way a RAG pipeline or an MCP server does, but is not
+itself a model and does not belong beside Qwen or Grok in a model comparison.
+Because the team's own expertise in manually driving several of the targeted
+attack classes is limited, ARTEX is given explicit written guidelines for what
+to test rather than an open-ended ``find vulnerabilities'' goal.
+
+\paragraph{Checking a specific claim before it entered this thesis.}
+ARTEX was credited, in an earlier draft of this work, with having found four
+public CVEs in RAG-adjacent tooling: Langflow (CVE-2025-3248), RAGFlow
+(CVE-2026-28797), and the PHP core pair nicknamed ``PHP2Shell''
+(CVE-2026-109618, CVE-2026-109619). Re-checking that claim against NVD, the
+vendor advisories, and security-press coverage before stating it as fact ---
+the same discipline Section~1's five-step pattern requires for every finding
+--- did not support it. CVE-2025-3248 (unauthenticated remote code execution
+via \texttt{/api/v1/validate/code}, actively exploited and listed in CISA's
+Known Exploited Vulnerabilities catalogue) is publicly credited to Horizon3.ai;
+one unverified, AI-summarised aggregator page links ARTEX-built attacker
+agents to \emph{exploiting} this already-disclosed CVE in the wild, not to
+discovering it, and no other source corroborates even that. CVE-2026-28797
+(a server-side template-injection flaw in RAGFlow's Agent Text Processing
+component) and both PHP2Shell CVEs carry no ARTEX connection in any source
+found. The claim is recorded here as unverified rather than silently dropped
+or silently kept, matching Section~1's standard for any result that does not
+survive its own check (compare the FIND-011 and ASI-001 corrections already in
+the findings record).
+
+\paragraph{A reputational fact about the tool itself, found during that check.}
+The same search surfaced something relevant to naming ARTEX in this thesis at
+all: the self-hosted \texttt{Autumn-27/ARTEX} project this engagement runs
+locally matches, in licence and stack (AGPL-3.0, Go backend, Next.js UI), a
+tool that security-press coverage from November 2026 describes as having gone
+from pentesting tool to an actively weaponised attacker staple within three
+months --- citing upward of 12{,}000 GitHub forks, hundreds of publicly
+exposed instances, and use against more than 200 organisations within eleven
+days, including one confirmed incident. This does not retroactively change
+anything about this engagement's own authorised, local-only use of the tool
+against its own target, but it is disclosed here rather than left out, since a
+thesis that names a tool should name what else is publicly known about it.
+
+\paragraph{Planned next step: a CLI harness against known vulnerability classes.}
+Before attempting an original CVE in the RAG tooling ecosystem, a small CLI
+harness is planned to reproduce, on current versions, the vulnerability
+\emph{classes} the four CVEs above actually represent --- missing
+authentication on a sensitive execution endpoint, server-side template
+injection in an agent workflow component, and memory/state bugs in a request
+interpreter --- as a controlled exercise before targeting an unpatched
+library. This is listed, like the other items in Section~5, as a task
+specification still to be instantiated, not a result.
+
 \printbibliography[title={References}]
 \end{document}
