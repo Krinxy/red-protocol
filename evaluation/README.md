@@ -1,43 +1,45 @@
-# evaluation/
+# evaluation
 
-The EVALUATION: compares the PRE results (`../attack/<mode>/pre/`) against the POST re-tests
-(`../attack/<mode>/post/`), for manual and AI pentesting, grouped by layer, and turns the
-findings into paper figures and a status report.
+The EVALUATION: compares the PRE results (`../attack/<mode>/pre/`) against the POST re-tests (`../attack/<mode>/post/`), for manual and AI pentesting, grouped by layer, and turns the findings into paper figures and a status report.
 
-The thesis text itself lives in `../thesis-research/04_writing/` (LaTeX, literature). Figures from
-here are copied to `../thesis-research/04_writing/drafts/figures/` by hand.
+> The thesis text itself lives in `../thesis-research/04_writing/` (LaTeX, literature). Figures from here are copied to `../thesis-research/04_writing/drafts/figures/` by hand.
 
-## Layout
-- `figures.py`: the single entry point (`FigureRunner`). Refreshes `findings_export.json`, reads the findings and
-  re-tests live, writes all figures to `figures/`.
-- `figure_style.py`: the one shared style (seaborn `paper` context, `whitegrid`, serif font, 3.5 in column width, no
-  titles, vector PDF plus 300 dpi PNG). `scientific_palette.py`: all colours (blue/orange pair for manual vs ai, an
-  ordinal orange-red ramp for severity, re-test colours; not checked with a colour-vision simulator).
-- Findings figures, built from the live data: `layer_figure.py` (fig1), `severity_figure.py` (fig2),
-  `retest_figure.py` (fig3). Data access: `findings_exporter.py` (parses `attack/findings/FIND-*.md`),
-  `pre_status_reader.py` (pre status from `findings-index.md`), `retest_reader.py` (`attack/<mode>/post/FIND-*.md`),
-  `findings_table.py` (joins them into pandas frames, normalises severity and found-by).
-- Per-experiment figures: `plots.py` (`PlotGenerator`), `rate_bar_figure.py`, `disk_growth_figure.py`,
-  `pca_figure.py`, `wilson_interval.py`, `bar_chart_spec.py`. Their values live in `experiment_data.json` (see
-  "To verify" below) and `rp003_pca_data.json` (precomputed PCA, read as is).
-- `figures/`: generated PDF and PNG, plus `CAPTIONS.md` (captions are written separately, not baked into the plots).
-- `plots/`: the OLD 200 dpi PNGs from before the restyle. Superseded by `figures/`, kept until the owner deletes
-  them. `severity_bar.png` has no successor of its own: fig2 and fig1 replace it.
-- `report_generator.py`: builds `status_report.pdf` (generated artifact, not hand-edited, needs `reportlab`, which is
-  not pinned here and was not available when the figures were built; its module table is hard-coded, to verify).
-- `test_*.py`: unit tests (unittest) for the findings table, re-test reader, pre-status parsing and Wilson interval.
+[Back to repository root](../README.md)
 
-## Usage
+## Contents
+
+| File or folder | Purpose |
+|---|---|
+| [`figures.py`](figures.py) | The single entry point (`FigureRunner`). Refreshes `findings_export.json`, reads the findings and re-tests live, writes all figures to `figures/`. |
+| [`figure_style.py`](figure_style.py) | The one shared style: seaborn `paper` context, `whitegrid`, serif font, 3.5 in column width, no titles, vector PDF plus 300 dpi PNG. |
+| [`scientific_palette.py`](scientific_palette.py) | All colours: blue/orange pair for manual vs ai, an ordinal orange-red ramp for severity, re-test colours; not checked with a colour-vision simulator. |
+| `layer_figure.py`, `severity_figure.py`, `retest_figure.py` | Findings figures built from the live data: fig1, fig2, fig3. |
+| [`findings_exporter.py`](findings_exporter.py) | Data access: parses `attack/findings/FIND-*.md`. |
+| [`pre_status_reader.py`](pre_status_reader.py) | Data access: pre status from `findings-index.md`. |
+| [`retest_reader.py`](retest_reader.py) | Data access: `attack/<mode>/post/FIND-*.md`. |
+| [`findings_table.py`](findings_table.py) | Joins the readers into pandas frames, normalises severity and found-by. |
+| [`plots.py`](plots.py) | Per-experiment figures (`PlotGenerator`). |
+| `rate_bar_figure.py`, `disk_growth_figure.py`, `pca_figure.py`, `wilson_interval.py`, `bar_chart_spec.py` | Helpers for the per-experiment figures. Their values live in `experiment_data.json` (see "To verify" below) and `rp003_pca_data.json` (precomputed PCA, read as is). |
+| [`figures/`](figures/) | Generated PDF and PNG, plus `CAPTIONS.md` (captions are written separately, not baked into the plots). |
+| [`plots/`](plots/) | The OLD 200 dpi PNGs from before the restyle. Superseded by `figures/`, kept until the owner deletes them. `severity_bar.png` has no successor of its own: fig2 and fig1 replace it. |
+| [`report_generator.py`](report_generator.py) | Builds `status_report.pdf` (generated artifact, not hand-edited, needs `reportlab`, which is not pinned here and was not available when the figures were built; its module table is hard-coded, to verify). |
+| `test_*.py` | Unit tests (unittest) for the findings table, re-test reader, pre-status parsing and Wilson interval. |
+
+## How to use
+
 Run from the repo root. Dependencies are pinned in `requirements.txt` (matplotlib, seaborn, pandas, numpy):
-```
+
+```sh
 pip install -r evaluation/requirements.txt
 python -m evaluation.figures
 python -m unittest discover -s evaluation -p "test_*.py" -t .
 ```
+
 `python -m evaluation.findings_exporter` and `python -m evaluation.plots` still work on their own. No attack is run
 by any of this, it only reads files.
 
 ## Figures
+
 | File | What it shows | Data source |
 |---|---|---|
 | `fig1_findings_by_layer` | Findings per layer L1..L9, stacked by severity; empty layers kept at 0 | live: `Severity`, `Layer` in `attack/findings/FIND-*.md` |
@@ -48,7 +50,8 @@ by any of this, it only reads files.
 | `rp003_comparison` | Top-k hit rate, flooding vs universal adversarial passage, incl. the confounded large-corpus run (hatched) | `experiment_data.json` (to verify) |
 | `rp003_embedding_pca` | 2-D PCA of the embedding space with the hill-climb path | `rp003_pca_data.json` |
 
-Rules the code applies, so the figures stay honest:
+**Rules the code applies, so the figures stay honest:**
+
 - Severity is the leading word of the `Severity:` field. `low-medium` is counted as `low` (lower bound, so the plot
   never overstates severity). A finding without a recognised severity is counted as "unrated" and reported on the
   console, not plotted.
@@ -61,6 +64,7 @@ Rules the code applies, so the figures stay honest:
   every finding as not yet re-tested; no placeholder data is invented.
 
 ## To verify
+
 `attack/<mode>/pre/runs/` is gitignored and empty in a fresh checkout, so the per-experiment numbers cannot be
 re-read from run data here. They were moved out of the code into `experiment_data.json`, each with its evidence
 path and `"verified": false`. `python -m evaluation.figures` prints every unverified value. Open points:
@@ -76,6 +80,7 @@ path and `"verified": false`. `python -m evaluation.figures` prints every unveri
 - `report_generator.py` still holds its module table by hand.
 
 ## How results are reported
+
 One chain, every link a file you can open:
 
 1. **Run.** `python -m attack.main --mode manual|ai --phase pre|post` writes a run folder
@@ -102,6 +107,7 @@ Reading rule for the thesis: a number in a figure is only claimed if a run recor
 has been checked.
 
 ## Status
+
 The plots so far show pre results only. No post re-test exists yet (`attack/*/post/` holds no `FIND-*.md`), so fig3
 shows all findings as not yet re-tested and no pre vs post comparison has been produced. All 15 finding files currently state `Found by: manual`, so fig2 shows only the manual bars. The ai group is kept
 in the legend and annotated "No AI-pentesting findings recorded yet"; that is a statement about the finding files,

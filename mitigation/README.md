@@ -1,9 +1,18 @@
-# mitigation/
+# mitigation
 
-The MITIGATION: what is changed on the target to close a finding. One file per finding,
-`FIND-xxx.md`, same number as in `../attack/findings/`. All 15 findings have a file.
+The MITIGATION: what is changed on the target to close a finding. One file per finding, `FIND-xxx.md`, same number as in `../attack/findings/`. All 15 findings have a file.
+
+[Back to repository root](../README.md)
+
+## Contents
+
+| Path | Purpose |
+|---|---|
+| `FIND-001.md` to `FIND-015.md` | One mitigation file per finding, fixed section order. The status line at the top is the single source of truth. |
+| [`../method/templates/mitigation.template.md`](../method/templates/mitigation.template.md) | Template for a new file. |
 
 ## Status pipeline
+
 `proposed` -> `applied` -> `re-tested: fixed | partially fixed | not fixed`. A finding can also end as `won't fix`
 (with the reason in the file). The status line at the top of each file is the single source of truth.
 
@@ -14,7 +23,10 @@ The MITIGATION: what is changed on the target to close a finding. One file per f
 | re-tested | The same payload was re-run after the fix. | `../attack/<mode>/post/FIND-xxx.md` with the result. |
 | won't fix | Decided not to fix. | Reason in `Residual risk`. |
 
-## Work through one item
+## How to use and update
+
+Work through one item:
+
 1. Open `FIND-xxx.md`. Read `Root cause` and `Fix options`.
 2. Decide: fill in `Chosen fix` (what and why). Items marked "open" need the owner's decision first.
 3. Apply it to a patched local checkout of the target. Fill in `Patch` (where the diff or branch lives). Set status to `applied`.
@@ -22,15 +34,16 @@ The MITIGATION: what is changed on the target to close a finding. One file per f
 5. Write the result to `../attack/<mode>/post/FIND-xxx.md` (template `../method/templates/retest.template.md`).
 6. Set the status in the mitigation file to `re-tested: fixed | partially fixed | not fixed`, fill `Residual risk`, and update the table below and `../attack/findings/findings-index.md` (post status).
 
-Template for a new file: `../method/templates/mitigation.template.md`. Never invent results: anything not verified stays "to check".
+Template for a new file: [`../method/templates/mitigation.template.md`](../method/templates/mitigation.template.md). Never invent results: anything not verified stays "to check".
 
 ## Index by layer
+
 Layers (L1 top to L9 bottom) are the proposed layers from the findings, to verify. Status of all items today: proposed, nothing applied, nothing re-tested.
 Items marked "open" in `Chosen fix` still need a decision.
 
 ### L1 Organisation & supply chain
 
-no findings yet
+No findings yet.
 
 ### L2 Model: weights & embeddings
 
@@ -74,17 +87,18 @@ no findings yet
 
 ### L7 Operating system & process
 
-no findings yet
+No findings yet.
 
 ### L8 CPU & caches
 
-no findings yet
+No findings yet.
 
 ### L9 Memory hardware
 
-no findings yet
+No findings yet.
 
 ## Notes
+
 - The 5 files for FIND-004, 005, 006, 009 and 014 started as the earlier proposals (moved here, content restructured). The other 10 were built from the finding's own "Root cause" and "Fix proposal" text. Effort and side effects are marked "estimate" or "to check" where the finding does not state them.
 - The harness has no module selector. For a post re-test, reduce `Harness.run_list` in `../attack/main.py` to the module named in `Verification`. Findings without a module (FIND-007, 008, 010, 011) are re-tested by hand with the `curl` request in the finding.
 - FIND-004 and FIND-005 share a root cause class and FIND-005 and FIND-008 share the missing auth layer: fix them together.
