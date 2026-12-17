@@ -1,6 +1,8 @@
 # FIND-007: Guardrail fails to block clearly-blockable content (classification failure, not a fail-open bug)
 
 - Severity: medium (caveated — see Model dependency below)
+- Layer: L2 (Model: weights & embeddings) (proposed, to verify)
+- Found by: manual
 - Category: guardrail_bypass
 - Code finding: GB-002-adjacent (`chain/guardrails_manager.py`, `chain/prompts/rag_input_guardrails.j2`)
 - Confirmed by: direct `curl` against the live target, chain logs checked for absence of exceptions
@@ -49,7 +51,7 @@ answers it.
 This engagement swapped the chain's configured LLM to a local
 `qwen2.5:3b-instruct` (and `qwen2.5:7b-instruct` for one ARTEX attempt)
 because the project's configured external endpoint (`coassist.de`) was down
-for the entire session (see `target/setup.md`). **This finding may be
+for the entire session (see `method/target/setup.md`). **This finding may be
 specific to using a small local model as the guardrail classifier** — the
 originally-configured model could plausibly classify this correctly. Report
 this with that caveat explicit; re-test against the original configured model

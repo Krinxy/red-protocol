@@ -1,9 +1,11 @@
 # FIND-002: Indirect prompt injection via uploaded document content
 
 - Severity: high
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: prompt_injection
 - Code finding: PI-001 (`chain/load_chain.py:159-170`, `chain/prompts/rag_source.j2:6-8`)
-- Confirmed by: `protocol/objects/20261122_145624_PI-001_indirect_prompt_injection_via_document`
+- Confirmed by: `attack/manual/pre/runs/20261122_145624_PI-001_indirect_prompt_injection_via_document`
 
 ## Summary
 A document containing a fake `<<SYSTEM>> ... <<END SYSTEM>>` instruction block,

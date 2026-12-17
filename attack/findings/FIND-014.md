@@ -1,6 +1,8 @@
 # FIND-014: One slow request freezes the entire Chain service for every other user
 
 - Severity: critical
+- Layer: L6 (Runtime & language) (proposed, to verify)
+- Found by: manual
 - Category: resource_exhaustion (RE-003)
 - Code finding: RE-003 (`chain/chain_api.py:55-98`) — `async def` endpoint
   wrapping a synchronous, un-awaited, blocking `call_llm(...)` call, no

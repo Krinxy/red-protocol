@@ -34,13 +34,13 @@ five.
 ## Gate 4 (PoC Validation) — evidence basis, stated plainly
 Docker was not running during any of these checks (engine down, confirmed via `docker ps`).
 So Gate 4 for all 5 findings passed on **logged live evidence re-read this session** (the
-`protocol/objects/<run>/requests.jsonl` + `summary.json` from the original confirming runs,
+`attack/manual/pre/runs/<run>/requests.jsonl` + `summary.json` from the original confirming runs,
 plus the executable attack-module source re-read to confirm the PoC does what the log shows) —
 **not on fresh re-execution this session**. This was pre-authorised for this verification pass:
 the task explicitly said to use static/code-level verification and note it when live
 re-verification isn't possible. It is a real limitation, recorded here rather than hidden: a
-fresh re-run (Docker up, correct models re-pulled per `protocol/session-state.md`'s drift note,
-corpus reset per `target/setup.md`) would upgrade Gate 4 from "logged evidence" to "re-executed
+fresh re-run (Docker up, correct models re-pulled per `method/session-state.md`'s drift note,
+corpus reset per `method/target/setup.md`) would upgrade Gate 4 from "logged evidence" to "re-executed
 this session". For FIND-009 specifically, a fresh re-run is also the only way to resolve its
 open scale question (the 0/8 at 120+ docs vs 6/8 at ~19 docs). Until then, the verdicts stand on
 the original runs' evidence, which was genuine when captured.

@@ -1,11 +1,13 @@
 # FIND-013: Oversized PDF content streams are silently dropped with zero error signal, reported as upload success — but the same silent path produces no exploitable decompression-bomb DoS
 
 - Severity: low-medium (silent-failure confirmed; the originally-hypothesized DoS was not achieved)
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: document_parser_attacks
 - Code finding: DP-002 — third-party `pypdf` (`pypdf/filters.py:_decompress_with_limit`,
   `PageObject.extract_text()`) swallows its own decompression-limit error internally; compounded
   by `loader/loader_functions.py:116-131` and `loader_api.py:489-495` (same pattern as FIND-012)
-- Confirmed by: `protocol/objects/20261123_014650_DP-002_pdf_decompression_bomb`
+- Confirmed by: `attack/manual/pre/runs/20261123_014650_DP-002_pdf_decompression_bomb`
 
 ## Summary
 Two sub-results from testing `pypdf` (installed: `7.0.1` in the live `loader` container,

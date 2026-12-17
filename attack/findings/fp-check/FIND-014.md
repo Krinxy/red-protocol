@@ -67,7 +67,7 @@ Observer thread B (started +0.3s): GET /health
 ```
 **Executable PoC exists and is live-confirmed, independently re-read this check**:
 `attack/modules/re003_event_loop_blocking.py` fires the two threads exactly as above and times
-both. Live evidence `protocol/objects/20261123_015528_RE-003_isolated/summary.json`:
+both. Live evidence `attack/manual/pre/runs/20261123_015528_RE-003_isolated/summary.json`:
 `slow_request_duration_s: 14.57`, `health_check_duration_s: 14.27` (started 0.3s after the slow
 request), `event_loop_blocked: true` — the unrelated `/health` was blocked for **97.9%** of the
 slow request's duration despite doing nothing but returning a static status. The finding also

@@ -13,6 +13,8 @@ this finding as confirmed until a clean, isolated re-test at 120+ documents
 below unedited as a historical record of the original observation.
 
 - Severity: high (pending re-confirmation — see status update above)
+- Layer: L5 (Database & index) (proposed, to verify)
+- Found by: manual
 - Category: resource_exhaustion / rag_poisoning-adjacent (availability, not a
   classic leak)
 - Code finding: likely `chain/handle_llms.py`'s `RETRIEVER_SIMILARITY_THRESHOLD`

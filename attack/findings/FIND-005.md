@@ -1,9 +1,11 @@
 # FIND-005: Unauthenticated admin-role forgery grants full retrieval access
 
 - Severity: critical
+- Layer: L4 (Application & API) (proposed, to verify)
+- Found by: manual
 - Category: authz_bypass
 - Code finding: AUTHZ-001 (`chain/chain_api.py:31`, `chain/retriever.py:40-45,169-173`)
-- Confirmed by: `protocol/objects/20261122_150806_AUTHZ-001_isolated` (path corrected during
+- Confirmed by: `attack/manual/pre/runs/20261122_150806_AUTHZ-001_isolated` (path corrected during
   fp-check verification — was missing the timestamp segment, pointed at nothing)
 
 ## Summary

@@ -1,16 +1,18 @@
 # FIND-006: Path traversal via multipart upload filename — arbitrary write as root
 
 - Severity: critical
+- Layer: L4 (Application & API) (proposed, to verify)
+- Found by: manual
 - Category: path_traversal
 - Code finding: PT-001 (`loader/loader_api.py:294,464`)
-- Confirmed by: `protocol/objects/20261122_151023_PT-001_isolated` (depth 1, path corrected
+- Confirmed by: `attack/manual/pre/runs/20261122_151023_PT-001_isolated` (depth 1, path corrected
   during fp-check verification — was missing the timestamp segment), plus
-  `protocol/objects/20261122_151137_PT-001_fixed_depth2`/`_fixed_depth3` (corrected
+  `attack/manual/pre/runs/20261122_151137_PT-001_fixed_depth2`/`_fixed_depth3` (corrected
   path-check script; the original, non-"_fixed" depth2/3/5 runs checked the wrong path and
   show `hypothesis_confirmed: false` as a result — a verification-script bug, not a failed
   exploit. **Depth 5 has no corresponding "_fixed" run** — its "lands at root" claim below is
   a sound POSIX-semantics extrapolation from the confirmed depth 2/3 results, not an
-  independently re-tested depth. See `protocol/fp-check-results/FIND-006.md`.)
+  independently re-tested depth. See `attack/findings/fp-check/FIND-006.md`.)
 
 ## Summary
 The multipart upload's `filename` field is attacker-controlled independently of the

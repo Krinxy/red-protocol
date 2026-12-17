@@ -79,7 +79,7 @@ Attacker (no credentials) -> POST /call_llm {"question": "...", "user_roles": ["
   -> LLM answer contains restricted-department content verbatim
 ```
 **Not just pseudocode** — an executable PoC already exists and was independently re-verified
-this check, not taken on trust: `attack/objects/.../AUTHZ-002_isolated/requests.jsonl` (live run,
+this check, not taken on trust: `attack/manual/pre/runs/.../AUTHZ-002_isolated/requests.jsonl` (live run,
 2026-11-22, fresh/isolated corpus — predates this session's corpus-bloat concerns, so unaffected
 by the FIND-011-style confound). Raw HTTP: upload a document tagged `Human Resources` containing
 marker `AUTHZ002-10d66099` -> `POST /call_llm {"user_roles": ["General"]}` -> response:

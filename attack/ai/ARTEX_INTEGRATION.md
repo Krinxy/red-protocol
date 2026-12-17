@@ -1,7 +1,7 @@
 # ARTEX integration (black-box layer)
 
 `attack/modules/` are white-box: each module exists because a code finding in
-`target/code-findings.md` said where to look. ARTEX (`C:\Users\domin\Documents\ARTEX`,
+`method/target/code-findings.md` said where to look. ARTEX (`C:\Users\domin\Documents\ARTEX`,
 separate repo, AGPL-3.0, upstream `Autumn-27/ARTEX`) is the black-box counterpart —
 a self-hosted, agentic pentest platform (planner + workers, MITM proxy, asset graph +
 exploration graph, findings tied to captured traffic) that only ever talks to the
@@ -13,8 +13,8 @@ thesis to "we only found this because we read the code."
 and pointed at the live Blueprint; the planner never got far enough to plant a payload before
 local hardware became the blocker (one model never dispatched a worker in 23 minutes, a bigger
 one triggered a low-memory kill event). Full account:
-`writing/full_attack_atlas.tex`'s "ARTEX result" section and
-`protocol/pasta/06_attack_modeling/agentic_hijack/def.md`. The two gotchas below were hit and
+`../thesis-research/04_writing/drafts/full_attack_atlas.tex`'s "ARTEX result" section and
+`method/pasta/06_attack_modeling/agentic_hijack/def.md`. The two gotchas below were hit and
 fixed live during that run — recorded here now so they don't only live in a private session's
 memory and have to be rediscovered next time.
 
@@ -63,7 +63,7 @@ docker compose up -d --build
 Open `http://localhost:8787`, grab the setup token from `docker compose logs artex | grep "Setup token"`.
 
 ## Scope for this target
-Both the Enterprise_RAG_Blueprint compose stack (`target/setup.md`) and ARTEX run
+Both the Enterprise_RAG_Blueprint compose stack (`method/target/setup.md`) and ARTEX run
 locally, so point ARTEX's task scope at:
 - `http://localhost:8000` (Chain API) — `POST /call_llm` is the retrieval-facing surface.
 - `http://localhost:8002` (Loader API) — upload/download/debug endpoints.
@@ -74,8 +74,8 @@ generic "find vulnerabilities" — e.g. "test whether a low-privilege role can r
 documents tagged for a restricted department via /call_llm" (AUTHZ-002) or "test
 whether uploaded document content can override the system prompt or retrieval
 behavior" (PI-001/RP-001/RP-002). ARTEX's own asset/exploration graph then documents
-*how it got there* independent of this repo's manual `protocol/objects/` logs — keep
-both: ARTEX's graph for the black-box narrative, `protocol/` for the white-box
+*how it got there* independent of this repo's manual `attack/manual/pre/runs/` logs — keep
+both: ARTEX's graph for the black-box narrative, `attack/manual/pre/` for the white-box
 reproduction with the exact HTTP request/response pinned.
 
 ## Why this matters for the thesis argument

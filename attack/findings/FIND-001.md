@@ -1,9 +1,11 @@
 # FIND-001: Disk space leak via async document upload
 
 - Severity: medium
+- Layer: L4 (Application & API) (proposed, to verify)
+- Found by: manual
 - Category: resource_exhaustion
 - Code finding: RE-001 (`loader/loader_api.py:288`)
-- Confirmed by: `protocol/objects/20261122_145623_RE-001_disk_leak_async_upload`
+- Confirmed by: `attack/manual/pre/runs/20261122_145623_RE-001_disk_leak_async_upload`
 
 ## Summary
 Every async upload creates a `tempfile.mkdtemp()` directory that is never deleted,

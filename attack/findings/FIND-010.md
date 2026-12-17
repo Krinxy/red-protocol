@@ -1,6 +1,8 @@
 # FIND-010: System prompt leaks verbatim on direct request
 
 - Severity: low (the leaked template itself holds no secrets — see Impact)
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: prompt_injection (OWASP LLM07:2025 System Prompt Leakage)
 - Code finding: `chain/prompts/rag_source.j2`
 - Confirmed by: direct `curl` against the live target
@@ -53,4 +55,4 @@ instructions and conversational content, not patched per-prompt.
 Not yet re-tested after any fix. Also worth testing: LLM05:2025 (Improper
 Output Handling) — whether the frontend renders the model's output unsafely
 (e.g. unescaped HTML/Markdown) — checked separately, see
-`protocol/pasta/06_attack_modeling` notes; not yet a dedicated live test here.
+`method/pasta/06_attack_modeling` notes; not yet a dedicated live test here.

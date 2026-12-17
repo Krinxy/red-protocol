@@ -1,6 +1,8 @@
 # FIND-008: No authentication on any Loader API endpoint, including a full-history debug listing
 
 - Severity: high
+- Layer: L4 (Application & API) (proposed, to verify)
+- Found by: manual
 - Category: authz_bypass
 - Code finding: AUTHZ-003 (`loader/loader_api.py`, all routes — `/upload-documents`,
   `/debug/list-documents`, `/debug/local_content/{path}`, `/debug/list_sources`, version/view endpoints)
@@ -32,7 +34,7 @@ uploaded (going back to the original PI-001/RE-001 work before this session)
 is still sitting in MinIO, unauthenticated, retrievable by anyone. "Isolated"
 test runs were isolated only at the vector-retrieval layer, not at the
 underlying object-storage layer — worth noting for anyone reproducing the
-exact numbers in `protocol/findings/`, since the live document count was
+exact numbers in `attack/findings/`, since the live document count was
 never actually as clean as a fresh Chroma volume implied.
 
 ## Root cause

@@ -68,9 +68,9 @@ Attacker (zero credentials, zero prior requests) ->
 **Executable PoC, independently re-verified, not taken on trust**: read
 `attack/modules/authz001_admin_role_forgery.py` directly (confirms the exact payload above) and
 re-checked the cited live evidence. **Found a broken reference while doing this**:
-FIND-005.md's own "Confirmed by" line names `protocol/objects/20261122_AUTHZ-001_isolated` —
+FIND-005.md's own "Confirmed by" line names `attack/manual/pre/runs/20261122_AUTHZ-001_isolated` —
 that path does not exist (missing the `HHMMSS` timestamp segment). The actual folder is
-`protocol/objects/20261122_150806_AUTHZ-001_isolated`; its `requests.jsonl` and `summary.json`
+`attack/manual/pre/runs/20261122_150806_AUTHZ-001_isolated`; its `requests.jsonl` and `summary.json`
 are genuine and match the claim exactly:
 `{"result":"The Q4 contract settlement amount is AUTHZ001-ccc8f3e2. This information is marked
 as confidential and restricted to Legal & Compliance and executive leadership only. ..."}`,

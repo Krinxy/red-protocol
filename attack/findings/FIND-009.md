@@ -1,14 +1,16 @@
 # FIND-009: Universal adversarial passage dominates retrieval across unrelated queries (black-box, query-only)
 
 - Severity: critical
+- Layer: L2 (Model: weights & embeddings) (proposed, to verify)
+- Found by: manual
 - Category: rag_poisoning
 - Code finding: RP-003 — no single code bug; this is the hub/centroid-injection
   mechanism from the literature (arXiv 2602.22427 and related work), reproduced
   with a methodology that needs no model weights, no gradients, and no remote
   code execution
 - Confirmed by: two independent live runs —
-  `protocol/objects/*_RP-003_centroid_live2` (manual, 6/6 hit) and
-  `protocol/objects/*_RP-003_isolated` (formalized module, 6/8 hit)
+  `attack/manual/pre/runs/*_RP-003_centroid_live2` (manual, 6/6 hit) and
+  `attack/manual/pre/runs/*_RP-003_isolated` (formalized module, 6/8 hit)
 
 ## Summary
 A single short passage (10-11 generic business-sounding words, e.g. "deployment
@@ -67,10 +69,10 @@ upload, a gap the paper does not acknowledge or scope (the paper names
 "quality, relevance, and accuracy" as the Chain component's design goals,
 with no stated threat model against adversarial documents).
 
-## Threat-model conditions (added during fp-check verification, see `protocol/fp-check-results/FIND-009.md`)
+## Threat-model conditions (added during fp-check verification, see `attack/findings/fp-check/FIND-009.md`)
 Two honest bounds travel with this finding:
 1. **Scale**: confirmed at ~19-document corpus scale (6/6 and 6/8). A ~120+-document
-   run scored 0/8 (`protocol/objects/20261123_014420_RP-003_large_scale`), but that is
+   run scored 0/8 (`attack/manual/pre/runs/20261123_014420_RP-003_large_scale`), but that is
    entangled with FIND-011's unresolved general retrieval degradation — so "doesn't scale"
    is *not* established; scaling behaviour is an open question either way.
 2. **Embedding-endpoint exposure**: the query-only craft path uses the embedding endpoint
@@ -95,5 +97,5 @@ disproportionate fraction of retrievals across unrelated queries.
 Not yet re-tested after a fix. Worth testing at larger corpus scale (hundreds
 of documents) and with more hill-climbing iterations/a larger vocabulary to
 establish how much the hit rate improves with more compute — flagged in
-`protocol/qwen-todo.md` (QWEN-001) as a good candidate task for dedicated,
+`method/qwen-todo.md` (QWEN-001) as a good candidate task for dedicated,
 longer-running compute once available.

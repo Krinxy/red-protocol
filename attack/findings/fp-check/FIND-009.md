@@ -50,7 +50,7 @@ for many of those queries. Reproduced empirically rather than proven algebraical
 
 ## Step 3: Impact — and the scale condition
 **Confirmed at small corpus scale, two independent live runs**:
-`protocol/objects/20261123_011357_RP-003_centroid_live2` (manual, 6/6 queries — re-read its
+`attack/manual/pre/runs/20261123_011357_RP-003_centroid_live2` (manual, 6/6 queries — re-read its
 summary.json: `adv_passage_in_topk: true` for every listed query) and
 `...011807_RP-003_isolated` (formalized module, 6/8, `centroid_similarity: 0.789`,
 `hypothesis_confirmed: true` — the 6/8 is computed from the full `relevant_documents` field at

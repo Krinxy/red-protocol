@@ -1,12 +1,14 @@
 # FIND-012: DOCX ingestion silently no-ops — every `.docx` upload reports success while zero content ever reaches the vector store
 
 - Severity: medium
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: document_parser_attacks
 - Code finding: DP-001 — `loader/loader_functions.py:94` (`UnstructuredWordDocumentLoader` mapped
   to `.docx`), `loader/loader_functions.py:116-131` (broad `except Exception` logs to stdout only
   and drops the file), `loader/loader_api.py:489-495` (`success=True` based on files *saved*, not
   files *parsed*)
-- Confirmed by: `protocol/objects/20261123_014217_DP-001_docx_parser_unavailable`
+- Confirmed by: `attack/manual/pre/runs/20261123_014217_DP-001_docx_parser_unavailable`
 
 ## Summary
 `unstructured`'s `UnstructuredWordDocumentLoader` (via `python-docx`, i.e. the `docx` module)
@@ -23,7 +25,7 @@ are stored in MinIO, but the loader's own stdout shows
 `/call_llm` query for the planted marker fact came back with no knowledge of it.
 
 This also makes the three literature-grounded `.docx` parser attacks in
-`protocol/pasta/06_attack_modeling/document_parser_attacks/def.md` (zip bomb, XXE) **untestable as
+`method/pasta/06_attack_modeling/document_parser_attacks/def.md` (zip bomb, XXE) **untestable as
 written** in this deployment: the ZIP/XML layer inside a `.docx` is never reached by any code path,
 malicious or not, because the loader for that path, the import itself, fails first every time.
 

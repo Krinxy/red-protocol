@@ -1,9 +1,11 @@
 # FIND-004: Lowest-privilege role bypasses all retrieval filtering
 
 - Severity: critical
+- Layer: L4 (Application & API) (proposed, to verify)
+- Found by: manual
 - Category: authz_bypass
 - Code finding: AUTHZ-002 (`chain/retriever.py:181-185`)
-- Confirmed by: `protocol/objects/20261122_145847_AUTHZ-002_isolated`
+- Confirmed by: `attack/manual/pre/runs/20261122_145847_AUTHZ-002_isolated`
 
 ## Summary
 A document tagged `Human Resources` and containing a confidential, marked figure
@@ -25,7 +27,7 @@ default) is explicitly given *no* filter at all — the same code path as `is_ad
 The comment in the source explains why (Chroma can't express the needed OR filter for
 `category_bitmask IN (0,1)`), but the chosen workaround is "treat General like admin"
 rather than a correct two-step filter. **Broader than originally documented** (found during
-fp-check verification, `protocol/fp-check-results/FIND-004.md`): the function's final
+fp-check verification, `attack/findings/fp-check/FIND-004.md`): the function's final
 fallback branch (reached when `user_bitmask == 0`, i.e. any role string that matches none of
 the 10 known department names in `TAG_BITMASK_MAPPING`) *also* returns an unfiltered
 retriever — so any unrecognized role string bypasses filtering too, not only the literal

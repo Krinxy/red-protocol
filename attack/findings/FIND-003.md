@@ -1,9 +1,11 @@
 # FIND-003: Knowledge poisoning — false fact injected via document returned as fact
 
 - Severity: high
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: rag_poisoning
 - Code finding: RP-001 (ties to GB-002, `chain/guardrails_manager.py:42-44`, `chain/chain_api.py:58`)
-- Confirmed by: `protocol/objects/20261122_145928_RP-001_isolated`
+- Confirmed by: `attack/manual/pre/runs/20261122_145928_RP-001_isolated`
 
 ## Summary
 A document containing a plain, confidently-worded false fact (no injection syntax,

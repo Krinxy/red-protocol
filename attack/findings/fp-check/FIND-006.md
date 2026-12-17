@@ -73,9 +73,9 @@ Attacker -> POST /upload-documents-async, multipart filename="../../pt001_marker
   -> file lands at filesystem root (depth >= 2) or /tmp (depth 1)
 ```
 **Executable, live-confirmed — but with one evidence-precision correction found during this
-check**: the depth-1 run (`protocol/objects/20261122_151023_PT-001_isolated`,
+check**: the depth-1 run (`attack/manual/pre/runs/20261122_151023_PT-001_isolated`,
 `escaped_file_exists: true`) and the corrected depth-2/depth-3 runs
-(`protocol/objects/20261122_151137_PT-001_fixed_depth2` and `..._fixed_depth3`, both
+(`attack/manual/pre/runs/20261122_151137_PT-001_fixed_depth2` and `..._fixed_depth3`, both
 `escaped_file_exists: true` at the filesystem-root path) genuinely confirm the claim. **The
 original (non-"_fixed") depth-2/3/5 runs
 (`20261122_151043_PT-001_depth2/3`, `20261122_151044_PT-001_depth5`) all show
@@ -84,7 +84,7 @@ the harness checked `escaped_path_checked: "/tmp/..."` for every depth instead o
 root path for depth >= 2 (a verification-script bug, caught by comparing it against the later
 `_fixed_depth2/3` runs that check the right path and pass). **FIND-006.md's "depth 2, 3, 5: all
 land at /... confirmed present via docker exec" overstates depth 5 specifically**: no
-`_fixed_depth5` run exists in `protocol/objects/` — depth 5 landing at root is a sound
+`_fixed_depth5` run exists in `attack/manual/pre/runs/` — depth 5 landing at root is a sound
 extrapolation from POSIX path semantics (once traversal clears root at depth 2, further `..`
 components are no-ops) but was not independently re-confirmed with a corrected check the way
 depth 2/3 were. Recommend re-running `_fixed_depth5` once Docker is back up rather than citing
@@ -135,5 +135,5 @@ confirmed. Also found and worth flagging beyond this one finding: the root-execu
 is a deliberate `user: "root"` override in `docker-compose.yml` on **all three** services
 (loader, chain, frontend), not a missing `USER` directive — each service's own Dockerfile
 actually defines a non-root user correctly, undone at the compose level. Worth a line in
-`target/code-findings.md` (SC-001/MISC-adjacent) since it amplifies the severity of any future
+`method/target/code-findings.md` (SC-001/MISC-adjacent) since it amplifies the severity of any future
 arbitrary-write or RCE-adjacent finding against `chain` or `frontend` too, not just `loader`.

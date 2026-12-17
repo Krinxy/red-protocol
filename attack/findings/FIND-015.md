@@ -1,10 +1,12 @@
 # FIND-015: silent-ingestion-failure is a systematic class, not two isolated bugs — 3 new confirmed instances
 
 - Severity: medium
+- Layer: L3 (RAG pipeline) (proposed, to verify)
+- Found by: manual
 - Category: document_parser_attacks
 - Code finding: DP-003 — `loader/loader_functions.py:90-131` (the generic `if ext in loader_mapping`
   dispatch + broad `except Exception`, same structure already flagged in FIND-012/FIND-013)
-- Confirmed by: `protocol/objects/20261123_040022_DP-003_silent_ingestion_benchmark_v3` (reproduced
+- Confirmed by: `attack/manual/pre/runs/20261123_040022_DP-003_silent_ingestion_benchmark_v3` (reproduced
   identically after a style refactor; same ground-truth logic first run correctly at
   `..._v2`; first, methodologically-flawed run kept at `..._silent_ingestion_benchmark`
   [no suffix] as a documented correction — see Summary)
