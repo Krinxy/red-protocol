@@ -40,7 +40,7 @@
         "Record: final similarity, iterations needed, wall-clock time."
       ],
       "inputs": {
-        "query_centroid_source": "writing/rp003_pca_data.json (already-computed centroid vector)",
+        "query_centroid_source": "evaluation/rp003_pca_data.json (already-computed centroid vector)",
         "model_id": "nomic-ai/nomic-embed-text-v1.5"
       },
       "expected_output_format": {

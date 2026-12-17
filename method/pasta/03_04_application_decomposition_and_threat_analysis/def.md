@@ -27,4 +27,4 @@ PI-001, guardrails never see it either, GB-002) → answer to any user.
 Realistic attacker: anonymous network access to the Chain/Loader API (no login needed) is the
 most likely profile here.
 
-Details: `target/code-findings.md`. OWASP mapping: `05_vulnerability_analysis/owasp.md`.
+Details: `method/target/code-findings.md`. OWASP mapping: `05_vulnerability_analysis/owasp.md`.

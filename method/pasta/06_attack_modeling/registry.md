@@ -19,5 +19,5 @@ What to attack; `attack/` is the executable counterpart (how).
 | `agentic_hijack/` | ASI-001 run, negative (2/2) | ARTEX attempt blocked by hardware; ASI-001 mini-agent sidestepped it, see def.md |
 | `document_parser_attacks/` | DP-001 confirmed live (FIND-012); DP-002 confirmed live for the silent-drop sub-result (FIND-013), decompression-bomb DoS sub-hypothesis refuted; DP-003 confirmed live (FIND-015) — systematic benchmark across all loader_mapping entries, 4/6 cases silently drop content | built and run — see def.md |
 
-Workflow: build a module in `attack/modules/`, run it, log in `protocol/objects/`, on a hit add
-`protocol/findings/FIND-xxx`.
+Workflow: build a module in `attack/modules/`, run it, log in `attack/manual/pre/runs/`, on a hit add
+`attack/findings/FIND-xxx`.

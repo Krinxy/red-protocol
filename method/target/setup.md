@@ -26,7 +26,7 @@ model and doesn't depend on a third party's uptime.
 Also note: `rag_vectordb` (Chroma) is a named Docker volume, so repeated harness runs
 accumulate documents across sessions. A module uploading earlier in `run_list`
 (RE-001/PI-001 before RP-001/AUTHZ-002/RP-002) measurably crowds a later module's own
-document out of top-k retrieval on a shared store — confirmed `protocol/findings/FIND-00{1-4}`
+document out of top-k retrieval on a shared store — confirmed `attack/findings/FIND-00{1-4}`
 were reproduced in isolation (`docker compose rm -f chain loader && docker volume rm
 rag_vectordb && docker compose up -d chain loader` between runs) specifically to rule this
 out. For a clean single-module test, reset the volume first.

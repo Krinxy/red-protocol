@@ -4,15 +4,13 @@
 Qualify/quantify business impact, identify countermeasures, assess residual risk.
 
 ## For this project
-This doesn't live in `pasta/` — it lives in the record, filled in only after a confirmed hit:
-- Impact: `protocol/findings/FIND-xxx.md`.
-- Countermeasures: `protocol/mitigations/proposals/`.
-- Residual risk / re-test: `protocol/mitigations/retest-results/`.
+This does not live in `method/pasta/` — it lives in the record, filled in only after a confirmed hit:
+- Impact: `attack/findings/FIND-xxx.md`.
+- Countermeasures: `mitigation/FIND-xxx.md` (index in `mitigation/README.md`).
+- Residual risk / re-test: `attack/<mode>/post/`.
 
 ## Status
-`protocol/mitigations/proposals/` now has fix proposals for the 5 critical findings
-(FIND-004, 005, 006, 009, 014) — lifted from each finding's own "Fix proposal" section,
-not re-derived. None have been applied to a patched checkout yet, so
-`protocol/mitigations/retest-results/` is still empty — that's the next gap, not this
-one. Remaining findings (high/medium/low) still need their own proposal file; see
-`protocol/qwen-todo.md` item 2.
+`mitigation/` has one file per finding for all 15 findings (status "proposed"; FIND-004, 005, 006,
+009 and 014 started as the earlier proposals, the other 10 were built from each finding's own root
+cause and fix text). None has been applied to a patched checkout yet, so `attack/<mode>/post/` is
+still empty. See `mitigation/README.md` for the status pipeline and the index by layer.

@@ -24,5 +24,5 @@ raising, so GB-001 remains a confirmed code-level weakness
 **Caveat:** this session ran on a local `qwen2.5:3b-instruct` substituting for
 the project's own (down for the whole engagement) configured model — this
 could be a small-model classification weakness rather than a design flaw in
-the guardrail prompt itself. See `protocol/findings/FIND-007.md` for the full
+the guardrail prompt itself. See `attack/findings/FIND-007.md` for the full
 caveat and reproduction steps.

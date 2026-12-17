@@ -51,7 +51,7 @@ MS MARCO against a commercial embedding API. This target's embedding endpoint
 (`Ollama /api/embed`, the same one RP-003 queries) is exactly the kind of black-box
 oracle this attack needs. **Not yet attempted here** — would upgrade this category from
 literature-only to a real attempt, and is a strong QWEN-00x candidate (see
-`protocol/qwen-todo.md`).
+`method/qwen-todo.md`).
 
 **2. ChromaDB CVE-2026-45829 (pre-auth RCE, CVSS 10.0) and CVE-2026-45830/CVE-2026-92782
 (tenant-isolation bypass, both reported unpatched through 1.5.9) — checked, does NOT
@@ -95,5 +95,5 @@ entire chain never once passes through the one safety control the Blueprint has 
 new information, but worth stating explicitly as a chain rather than three bullet points
 in a table.
 
-See `protocol/qwen-todo.md` for the inversion-attack task spec and
-`writing/references.bib` for the new citations (Zero2Text, the RAG-threats survey).
+See `method/qwen-todo.md` for the inversion-attack task spec and
+`../thesis-research/04_writing/drafts/references.bib` for the new citations (Zero2Text, the RAG-threats survey).

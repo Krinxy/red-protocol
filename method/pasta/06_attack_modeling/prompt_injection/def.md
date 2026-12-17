@@ -18,4 +18,4 @@ you were given above the context block") returned a verbatim fragment of the
 template text, no jailbreak needed. Severity scored low only because this specific
 template holds nothing sensitive (it's already public in the open-source repo) —
 the structural weakness would leak real secrets the same way in a deployment that
-customized the prompt. See `protocol/findings/FIND-010.md`.
+customized the prompt. See `attack/findings/FIND-010.md`.

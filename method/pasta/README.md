@@ -11,4 +11,4 @@ Each stage folder holds a `def.md`: short definition + project context, no refer
 | 7 | `07_risk_impact_analysis` | What's the business impact, what's the fix? |
 
 Stage 6 is the attack library. `attack/` is the executable counterpart (how).
-`protocol/objects|findings|mitigations/` is the record.
+`attack/findings/` and `attack/<mode>/{pre,post}/` hold the results, `mitigation/` the fixes.

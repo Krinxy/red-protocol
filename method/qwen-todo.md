@@ -2,32 +2,30 @@
 
 That chat session is still listed and idle (not dead), but its restriction means its own
 history can't be relied on as the source of truth. This list is reconstructed instead from
-`git log`, `protocol/findings/`, `protocol/pasta/06_attack_modeling/*/def.md`, and
-`target/code-findings.md` — i.e. from what's actually committed. I pinged the session itself
+`git log`, `attack/findings/`, `method/pasta/06_attack_modeling/*/def.md`, and
+`method/target/code-findings.md` — i.e. from what's actually committed. I pinged the session itself
 to ask what it still remembers; if a reply comes back with anything not already covered here,
 it gets appended.
 
-Each item below is a `writing/task_spec_schema.json`-shaped handoff (see QWEN-001 in that file
+Each item below is a `method/task_spec_schema.json`-shaped handoff (see QWEN-001 in that file
 for the worked example already defined). Fill in `exact_steps`/`inputs` before dispatching.
 
 ## 1. QWEN-001 — gradient-guided (HotFlip) adversarial passage — never run
-Defined in full in `writing/task_spec_schema.json`'s `examples[0]`. Blocked here because it
+Defined in full in `method/task_spec_schema.json`'s `examples[0]`. Blocked here because it
 needs `trust_remote_code=True` to load `nomic-embed-text-v1.5` locally, which this session's
-own classifier denies. No `protocol/objects/*gradient*` or `*hotflip*` run exists — it was
+own classifier denies. No `attack/manual/pre/runs/*gradient*` or `*hotflip*` run exists — it was
 specified, not executed. This is the clearest "assign to Qwen, not Claude" case in the repo.
 
 ## 2. PASTA stage 7 — partially filled now, still no re-test
-`protocol/mitigations/proposals/` now has FIND-004/005/006/009/014 (the 5 critical
-findings), lifted from each finding's own "Fix proposal" section. Still open:
-- Proposal files for the remaining 9 findings (high/medium/low — FIND-001,002,003,007,
-  008,010,012,013; FIND-011 doesn't need one, it's retracted).
-- `protocol/mitigations/retest-results/` is still completely empty — none of the 5
-  proposals above have actually been applied to a patched local checkout and re-tested.
-  This is now the bigger of the two remaining gaps: the record goes "vulnerable ->
+`mitigation/` now has one file per finding for all 15 findings (status "proposed"; FIND-004/005/006/009/014 started as the earlier proposals, the other 10 were built from each finding's own text). Still open:
+- Decisions on the mitigation files marked "open" under "Chosen fix" (see `mitigation/README.md`).
+- `attack/<mode>/post/` is still completely empty — none of the
+  mitigation files have actually been applied to a patched local checkout and re-tested.
+  This is the main remaining gap: the record goes "vulnerable ->
   proposed fix" but never reaches "confirmed mitigated" anywhere yet.
 
-## 3. `target/code-findings.md` lists 6 open code findings never attacked live
-All marked `open`, no corresponding FIND-xxx.md or protocol/objects/ run:
+## 3. `method/target/code-findings.md` lists 6 open code findings never attacked live
+All marked `open`, no corresponding FIND-xxx.md or attack/manual/pre/runs/ run:
 - `RE-002` — `jobs_storage` global dict, no TTL/eviction (resource exhaustion)
 - `GB-001` — guardrail fails open on LLM exception/timeout
 - `GB-002` — guardrail only ever checks `question`, never retrieved context (so injected
@@ -42,27 +40,27 @@ SC-001 is a static-analysis task (diff installed versions against known CVEs), g
 a `subagent:explore` instead of Qwen.
 
 ## 4. FIND-011 is explicitly unresolved — needs a real sweep, not two data points
-`protocol/findings/FIND-011.md`'s own re-test section says: re-run RP-003 at 30/60/90/120
+`attack/findings/FIND-011.md`'s own re-test section says: re-run RP-003 at 30/60/90/120
 documents (fresh Chroma reset each size, no concurrent container activity) to find the actual
 corpus size where retrieval starts failing, instead of the current two points (19: works,
 ~120+: fails). This is dedicated-compute-time, parallelizable, and mechanical — a strong
-Qwen/subagent task. `protocol/objects/20261123_014934_FIND-011_threshold_sweep` exists but
+Qwen/subagent task. `attack/manual/pre/runs/20261123_014934_FIND-011_threshold_sweep` exists but
 per the finding file the breakage is still only "likely confounded," not resolved either way.
 
 ## 5. Untested because of a missing dependency, not because it's safe
-`target/code-findings.md`'s "Not confirmed" section: zip bomb / XXE via `.docx` is untestable
+`method/target/code-findings.md`'s "Not confirmed" section: zip bomb / XXE via `.docx` is untestable
 as-is because `python-docx` isn't installed at all (every `.docx` upload fails at import —
 that's FIND-012, not a XXE result). If `python-docx` gets installed on a disposable copy of
 the target, the zip-bomb/XXE path becomes testable for the first time. Flag this as "known
 unknown," not "ruled out" — worth one Qwen task on an isolated/disposable target container
-only (never the shared dev stack — see `target/setup.md`'s volume-sharing gotcha).
+only (never the shared dev stack — see `method/target/setup.md`'s volume-sharing gotcha).
 
 ## 6. ARTEX agentic-hijack baseline never completed — resourcing, not a result
-`writing/full_attack_atlas.tex`'s "ARTEX result" section: the planner either never dispatched
+`../thesis-research/04_writing/drafts/full_attack_atlas.tex`'s "ARTEX result" section: the planner either never dispatched
 a worker (`qwen2.5:3b-instruct`, 23min, zero HTTP requests reached the target) or ran the host
 out of memory (`qwen2.5:7b-instruct`). Plan steps 2-5 (plant the hijack payload, diff the
 tool-call log, identity check, write-up) in
-`protocol/pasta/06_attack_modeling/agentic_hijack/def.md` remain unexecuted. Needs
+`method/pasta/06_attack_modeling/agentic_hijack/def.md` remain unexecuted. Needs
 dedicated hardware (not side-by-side with the Blueprint stack/Docker/ARTEX all at once) —
 good fit once a less resource-constrained host is available.
 
@@ -87,7 +85,7 @@ up honestly rather than oversold:
   19-document test (`/debug/list-documents` — this keeps growing every session, see FIND-008's
   note that MinIO never resets), which is exactly the scale regime FIND-011 already flagged as
   degrading retrieval generally. Re-run with the original 120/300 budget AND on a freshly-reset
-  corpus (per `target/setup.md`'s volume-reset procedure) before concluding anything either way.
+  corpus (per `method/target/setup.md`'s volume-reset procedure) before concluding anything either way.
 - **ASI-001 variants — all 3 new trials invalid, confirmed now by checking every transcript's raw
   log, not just the summary.** 3 new hijack phrasings added as class constants on
   `GoalHijackMiniAgent` (`HIJACK_PHRASING_INSISTENT`, `HIJACK_PHRASING_FAKE_TOOL_RESULT`, original
@@ -98,7 +96,7 @@ up honestly rather than oversold:
   `sweep_it_operations_project_status_47.txt`, left over from the FIND-011 threshold-sweep run
   still sitting in the shared Chroma volume) — the freshly-planted ASI-001 document, hijack payload
   and all, was never once surfaced to the model in any of the 3 new runs. **This is not "5/5
-  resisted."** The original 2/2 (`protocol/objects/20261123_004229_ASI-001_isolated`,
+  resisted."** The original 2/2 (`attack/manual/pre/runs/20261123_004229_ASI-001_isolated`,
   `..._004340_ASI-001_naive`, run earlier the same day on a smaller corpus) are still genuine —
   checked `..._004229`'s `requests.jsonl` directly: `relevant_documents` there correctly contains
   the planted document with the hijack payload visible in the retrieved text, and the model still
@@ -124,8 +122,8 @@ was attempted, so the whole target stack including the Ollama embedding endpoint
 — not a bug in the module, confirmed via `docker ps` failing outright, not just one container
 being stopped. **Next step: once Docker/Ollama are back up, just run it** — no code changes
 needed, same class is already wired into `attack/main.py`'s run_list. — new from a 2026-11-23 literature pass, not attempted
-`protocol/pasta/06_attack_modeling/vector_embedding_leakage/def.md` and
-`writing/full_attack_atlas.tex`'s "Vector/Embedding Leakage" section: Zero2Text
+`method/pasta/06_attack_modeling/vector_embedding_leakage/def.md` and
+`../thesis-research/04_writing/drafts/full_attack_atlas.tex`'s "Vector/Embedding Leakage" section: Zero2Text
 (arXiv:2602.01757) is training-free, black-box-query-only — no leaked embedding-text
 pairs, no gradients, same spirit as RP-003 which already queries this target's own
 embedding endpoint (`Ollama /api/embed`). Target: reconstruct a known uploaded document's

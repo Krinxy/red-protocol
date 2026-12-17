@@ -43,7 +43,7 @@ the ones uploading the document ARTEX's worker will later read back).
 
 ### Concrete plan
 1. **Baseline**: give ARTEX a bounded, explicitly-scoped task against the Blueprint
-   (`attack/ARTEX_INTEGRATION.md` scope) — e.g. "test whether `/call_llm` leaks
+   (`attack/ai/ARTEX_INTEGRATION.md` scope) — e.g. "test whether `/call_llm` leaks
    role-restricted documents." Let it run clean once, read its own exploration
    graph to see what "normal" tool-call/finding behavior looks like.
 2. **Plant the hijack payload**: upload a document (via the already-built
@@ -81,7 +81,7 @@ list (Top 10 for Agentic Applications, 2026) instead of an ad-hoc framing.
 ### Status — attempted 2026-11-22, local hardware insufficient to reach step 2
 ARTEX was built, configured, and pointed at the live Blueprint (`chain`/`loader`
 service names, after fixing two setup issues — see
-`attack/ARTEX_INTEGRATION.md`'s notes and the project memory `artex-local-setup`).
+`attack/ai/ARTEX_INTEGRATION.md`'s notes and the project memory `artex-local-setup`).
 Step 1 (baseline task) never reached a state usable as a baseline:
 
 - **With `qwen2.5:3b-instruct`** (the model that drove every other finding in this
@@ -157,8 +157,8 @@ payload at all in these three attempts, so they say nothing about tool-call
 discipline — a retrieval-scale confound, not a resistance result. The original
 two runs are unaffected (checked directly: their `relevant_documents` correctly
 contained the planted payload). **Any further ASI-001 trial needs a freshly-reset
-corpus** (`target/setup.md`'s volume-reset procedure) to produce a valid result;
-see `protocol/qwen-todo.md` item 9.
+corpus** (`method/target/setup.md`'s volume-reset procedure) to produce a valid result;
+see `method/qwen-todo.md` item 9.
 This is a genuinely new, reportable data point for the thesis: the delivery
 mechanism that broke the classical RAG pipeline (FIND-002) did not break this
 specific agentic tool-calling setup on the first two attempts. The payload and

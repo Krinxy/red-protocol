@@ -18,4 +18,4 @@ confirmed by timing a slow `/call_llm` request (38s) against a concurrent, indep
 `GET /health` request (30s, almost entirely spent blocked waiting, despite doing nothing
 but returning a static status). One unauthenticated request denies service to every other
 user and every other endpoint on the process, for free, with no volume/flood needed at all —
-see `protocol/findings/FIND-014.md`.
+see `attack/findings/FIND-014.md`.

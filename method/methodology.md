@@ -1,6 +1,6 @@
 # Methodology: the transferable pattern + orchestration protocol
 
-Recovered content: this used to live in `writing/roadmap_and_requirements.tex`, deleted earlier
+Recovered content: this used to live in `roadmap_and_requirements.tex` (from the old LaTeX folder), deleted earlier
 this engagement as pure status/planning noise — but these two sections are neither, they're the
 actual reusable methodology, and got dropped by mistake along with the rest. Restored here, as
 markdown, where it won't get deleted again by accident.
@@ -11,7 +11,7 @@ produce findings. The repeatable pattern used for every one of the 15 findings i
 atlas, regardless of which OWASP category it hit:
 
 1. **Read the code for a concrete, falsifiable claim** — not "find bugs," but one sentence the
-   system is supposed to guarantee (`target/code-findings.md`'s one-line-per-finding format
+   system is supposed to guarantee (`method/target/code-findings.md`'s one-line-per-finding format
    forces this). FIND-004/005's claim: "retrieval returns only authorized content." FIND-014's:
    "the endpoint is async, so it's concurrent."
 2. **Try to black-box-reproduce it with no code knowledge assumed** — the whole point of
@@ -22,7 +22,7 @@ atlas, regardless of which OWASP category it hit:
    OWASP risk and, where one exists, a cited paper (PoisonedRAG, hub/black-hole injection,
    HotFlip, Zero2Text). The goal is never "I found something nobody's ever described," it's
    "here is where a documented risk class is empirically real in a specific, real system" — see
-   `protocol/decisions.md`'s niche analysis for how this was checked against the full Zotero
+   `method/decisions.md`'s niche analysis for how this was checked against the full Zotero
    corpus, not assumed.
 4. **Push the scale/strength until it breaks or until you're sure it holds** — RP-002's naive
    flood failed at n=20; RP-003's query-optimized version didn't just repeat that failure, it
@@ -59,8 +59,8 @@ Claude never delegates a decision, only an execution step it is correctly blocke
 compute-light a session to run well — every result comes back through Claude for validation
 before it becomes a finding.
 
-**The handoff format** is `writing/task_spec_schema.json` — a JSON schema with a worked example
-(the gradient-attack task, QWEN-001, see `protocol/qwen-todo.md`). Every field matters:
+**The handoff format** is `method/task_spec_schema.json` — a JSON schema with a worked example
+(the gradient-attack task, QWEN-001, see `method/qwen-todo.md`). Every field matters:
 `blocked_here` states the exact reason (not "it's hard"), `validation_criteria` is checked by
 Claude before anything from an executor becomes a finding in the atlas — an executor's "result"
 is data to validate, never taken on trust. This is the "pastable JSON" format: meant to be
@@ -68,6 +68,6 @@ copied, edited, and handed to whichever executor is available, not bespoke prose
 
 **Where ARTEX fits**: ARTEX is a specific instance of the "Target" node above, run *as* an
 agentic executor against the Blueprint, not as a Qwen-style compute delegate — see
-`attack/ARTEX_INTEGRATION.md` for setup/scope and `writing/full_attack_atlas.tex`'s "ARTEX
-result" section + `protocol/pasta/06_attack_modeling/agentic_hijack/def.md` for what actually
+`attack/ai/ARTEX_INTEGRATION.md` for setup/scope and `../thesis-research/04_writing/drafts/full_attack_atlas.tex`'s "ARTEX
+result" section + `method/pasta/06_attack_modeling/agentic_hijack/def.md` for what actually
 happened when it ran (a resourcing negative result, not a security one).
