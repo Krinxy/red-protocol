@@ -1,6 +1,12 @@
 # Raw test-run logs can contain tokens/response content
-protocol/objects/*
-!protocol/objects/.gitkeep
+attack/manual/pre/runs/*
+!attack/manual/pre/runs/.gitkeep
+attack/manual/post/runs/*
+!attack/manual/post/runs/.gitkeep
+attack/ai/pre/runs/*
+!attack/ai/pre/runs/.gitkeep
+attack/ai/post/runs/*
+!attack/ai/post/runs/.gitkeep
 
 __pycache__/
 *.pyc
