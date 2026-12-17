@@ -1,14 +1,12 @@
 # ---
 # Owner: Krinxy <dominic.bechtold@icloud.com>
 # Contributors: Krinxy <dominic.bechtold@icloud.com>
-# Last modified: 2026-11-23
+# Last modified: 2026-12-17
 # ---
 class BarChartSpec:
-    def __init__(self, labels, values, colors, title, ylabel, ylim, value_labels):
+    def __init__(self, labels, hits, trials, hatched, ylabel):
         self.labels = labels
-        self.values = values
-        self.colors = colors
-        self.title = title
+        self.hits = hits
+        self.trials = trials
+        self.hatched = hatched
         self.ylabel = ylabel
-        self.ylim = ylim
-        self.value_labels = value_labels

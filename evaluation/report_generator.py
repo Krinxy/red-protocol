@@ -79,7 +79,7 @@ class ReportGenerator:
             "C:\\Users\\domin\\Documents\\ARTEX, upstream Autumn-27/ARTEX): built, "
             "configured against the same local Ollama instance, and pointed at the live "
             "Blueprint via its real service names. Attempted agentic-hijack baseline run "
-            "(see protocol/pasta/06_attack_modeling/agentic_hijack/def.md) was a resourcing "
+            "(see method/pasta/06_attack_modeling/agentic_hijack/def.md) was a resourcing "
             "negative result, not a security one: qwen2.5:3b-instruct never dispatched a "
             "single worker intent across 23 minutes/2 planning rounds despite driving every "
             "other finding in this engagement fine; qwen2.5:7b-instruct's first planning call "
